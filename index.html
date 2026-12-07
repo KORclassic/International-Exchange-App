@@ -176,6 +176,15 @@ textarea.in{resize:vertical}
 .bell i{font-style:normal;font-size:20px}.bell.new{background:#eff6ff;margin:0 -16px;padding:11px 16px;width:calc(100% + 32px)}
 ul.pl{margin:0;padding-left:18px}ul.pl li{margin-bottom:8px}
 .adm{border:1px dashed #94a3b8;background:#f8fafc}
+.money .big{font-size:24px;font-weight:800;color:var(--tx)}.money .won{font-size:13px;color:var(--sub)}
+.mbar{height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;margin:8px 0}.mbar i{display:block;height:100%;background:var(--ok)}.mbar i.low{background:var(--warn)}.mbar i.over{background:var(--red)}
+.mrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:14px}.mrow b{margin-left:auto}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.cats button{padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:#f8fafc;font-size:13px;font-weight:600}.cats button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.parent{border-left:4px solid #ec4899;background:#fdf2f8}
+.qcard{border-left:4px solid #8b5cf6}.qcard h4{margin:0 0 4px;font-size:15px}.qcard p{margin:0 0 10px;font-size:13px;color:#475569;white-space:pre-wrap}
+.snote{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:9px 11px;font-size:12.5px;color:#4c1d95;margin:0 0 10px;white-space:pre-wrap}
+.rk{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:#dcfce7;color:#166534;margin-left:4px}
+.ph.en{background:#eff6ff}
 </style>
 </head>
 <body>
@@ -256,52 +265,76 @@ const CONFIG = {
 };
 /* ============================================================
    ② 기본 내용 — 운영 담당이 앱 안에서 고치면 그 내용이 우선합니다.
-   (필수 일본어만 여기에서 직접 고칩니다)
+   (필수 표현 PHRASES·EN_PHRASES만 여기에서 직접 고칩니다)
    ============================================================ */
 const DEF = {
   sched: [
-    { d: '2026-12-21', tab: '12.21(월)', badge: '제1일', title: '출국 및 오노미치 탐방',
-      tip: '- 편한 신발: 오노미치는 비탈길과 계단이 많습니다. 센코지 공원에서 상점가까지 가파른 골목을 걸어 내려옵니다.\n- 고양이 배려: 골목의 길고양이에게 플래시를 터뜨리거나 억지로 안지 않습니다.',
+    { d: '2026-12-21', tab: '12.21(월)', badge: '제1일', title: '출국 및 오노미치 탐방', meal: '조식 공항식 · 중식 현지식 · 석식 현지식',
+      tip: '- 편한 신발: 오노미치는 비탈길과 계단이 많습니다. 센코지 공원에서 상점가까지 가파른 골목을 걸어 내려옵니다.\n- 고양이 배려: 골목의 길고양이에게 플래시를 터뜨리거나 억지로 안지 않습니다.\n- 공항: 보조배터리는 기내 가방에, 액체류는 100ml 이하로 챙깁니다. (일정·안내 → 공항·수하물·면세)',
       items: [
-        { at: '00:30', t: '00:30', ti: '김천 본교 집결 및 출발', su: '⚠️ 20일(일) 밤에서 21일(월)로 넘어가는 0시 30분입니다 · 28인승 리무진' },
-        { at: '04:45', t: '04:45 – 07:45', ti: '인천공항 도착 / 수속 / 출국 (7C1615)', su: '' },
-        { at: '09:30', t: '09:30', ti: '히로시마 국제공항 도착', su: '' },
-        { at: '13:00', t: '오후', ti: '오노미치 시내 / 센코지 공원 관광', su: '항구도시, 혼도리 상점가 자유탐방' },
-        { at: '18:30', t: '18:30', ti: '석식 후 호텔 체크인', su: '🏨 그랜드 프린스 호텔 히로시마 (2인 1실)' } ] },
-    { d: '2026-12-22', tab: '12.22(화) ⭐', badge: '제2일 · 학교 교류', title: '가베고등학교 교류 & 평화공원',
-      tip: '- 학교 예절: 복도에서 만나는 선생님께 가볍게 목례하며 "곤니치와"라고 인사합니다.\n- 평화기념공원·위령비: 원폭 희생자를 추모하는 공간입니다. 큰 소리로 떠들거나 장난치지 않습니다.\n- 긴타이쿄: 겨울에는 나무 바닥이 미끄럽습니다. 다리 위에서 뛰지 않습니다.\n- 로프웨이: 새치기 없이 질서를 지킵니다.',
+        { at: '00:30', t: '00:30', ti: '김천 본교 집결 및 출발', su: '⚠️ 20일(일) 밤에서 21일(월)로 넘어가는 0시 30분입니다 · 보호자와 함께 · 28인승 리무진' },
+        { at: '04:30', t: '04:30', ti: '인천국제공항 T1 도착 후 출국 수속', su: '🍱 조식: 공항식 · 이륙 전 부모님께 연락' },
+        { at: '07:45', t: '07:45', ti: '인천공항 출발 (제주항공 7C1615)', su: '' },
+        { at: '09:30', t: '09:30', ti: '히로시마 국제공항 도착 후 입국 수속', su: '입국 수속 후 부모님께 연락' },
+        { at: '13:00', t: '13:00', ti: '중식 후 오노미치 시내 관광', su: '🍱 중식: 현지식 · 센코지 공원 → 혼도리 상점가' },
+        { at: '18:00', t: '18:00', ti: '석식 후 호텔 체크인', su: '🍱 석식: 현지식 · 🏨 그랜드 프린스 호텔 히로시마 (2인 1실)' },
+        { at: '21:00', t: '21:00 / 22:00', ti: '저녁 점호 · 22:00 취침', su: '조장·부조장이 객실 인원 보고' } ] },
+    { d: '2026-12-22', tab: '12.22(화) ⭐', badge: '제2일 · 학교 교류', title: '가베고등학교 교류 & 평화공원', meal: '조식 호텔식 · 중식 현지식 · 석식 현지식',
+      tip: '- 학교 예절: 복도에서 만나는 선생님께 가볍게 목례하며 "곤니치와"라고 인사합니다.\n- 사진: 허락받고 찍고, 일본 학생 얼굴 사진은 SNS에 올리지 않습니다.\n- 평화기념공원·위령비: 원폭 희생자를 추모하는 공간입니다. 큰 소리로 떠들거나 장난치지 않습니다.\n- 긴타이쿄: 겨울에는 나무 바닥이 미끄럽습니다. 다리 위에서 뛰지 않습니다.\n- 로프웨이: 새치기 없이 질서를 지킵니다.',
       items: [
-        { at: '07:00', t: '07:00 – 08:00', ti: '조식 후 가베고등학교로 이동 (약 50분)', su: '' },
-        { at: '08:30', t: '08:30 – 12:50', ti: '가베고등학교 세부 일정', su: '', list: [['08:30', '입구 맞이 및 일정 안내'], ['08:55', '체육관 개회 및 환영식 (교장, 학생회장)'], ['09:05', 'K-문화 교류 공연 (PPT 발표)'], ['09:35', '체육관에서 버디(짝꿍) 만나기'], ['09:50', '1교시 수업 참관 (버디와 함께)'], ['10:50', '2교시 수업 참관'], ['11:40', 'SHR(홈룸) 작별 인사'], ['12:00', '동아리 활동(카구라, 다도 등) 참관'], ['12:50', '가베고등학교 출발']] },
-        { at: '13:30', t: '오후', ti: '히로시마 문화체험', su: '한국인 위령비, 평화기념공원 방문' },
-        { at: '15:30', t: '이와쿠니 이동', ti: '긴타이쿄, 이와쿠니 성 (로프웨이 탑승)', su: '' },
-        { at: '18:30', t: '석식 후', ti: '호텔 귀환 및 휴식', su: '' } ] },
-    { d: '2026-12-23', tab: '12.23(수)', badge: '제3일', title: '대학 탐방 & 미야지마',
-      tip: '- 한국교육원: 공공기관 방문입니다. 단정한 복장과 바른 자세로 안내를 경청합니다.\n- 히로시마 대학: 실제 수업과 연구가 이루어지는 곳입니다. 건물 안과 도서관 주변에서는 조용히 합니다.\n- 야생 사슴: 먹이 주기는 금지입니다. 종이 팸플릿이나 여권을 물고 갈 수 있으니 소지품을 잘 챙깁니다.\n- 미센산 방한: 정상 부근은 바닷바람으로 평지보다 훨씬 춥습니다. 두꺼운 겉옷, 장갑, 핫팩을 챙깁니다.',
+        { at: '07:00', t: '07:00', ti: '호텔 조식 후 가베고등학교로 이동 (약 50분)', su: '🍱 조식: 호텔식' },
+        { at: '08:30', t: '08:30 – 12:50', ti: '가베고등학교 국제교류', su: '', list: [['08:30', '입구 맞이 및 일정 안내'], ['08:55', '체육관 개회 및 환영식 (교장, 학생회장)'], ['09:05', 'K-문화 교류 공연 (PPT 발표)'], ['09:35', '체육관에서 버디(짝꿍) 만나기'], ['09:50', '1교시 수업 참관 (버디와 함께)'], ['10:50', '2교시 수업 참관'], ['11:40', 'SHR(홈룸) 작별 인사'], ['12:00', '동아리 활동(카구라, 다도 등) 참관'], ['12:50', '가베고등학교 출발']] },
+        { at: '13:00', t: '13:00', ti: '중식 후 히로시마 문화체험', su: '🍱 중식: 현지식 · 한국인 위령비, 평화기념공원' },
+        { at: '15:00', t: '15:00', ti: '이와쿠니: 긴타이쿄, 이와쿠니 성 (로프웨이 탑승)', su: '야마구치현으로 이동합니다' },
+        { at: '19:00', t: '19:00', ti: '석식 후 호텔 귀환', su: '🍱 석식: 현지식' },
+        { at: '21:00', t: '21:00 / 22:00', ti: '저녁 점호 · 22:00 취침', su: '조장·부조장이 객실 인원 보고' } ] },
+    { d: '2026-12-23', tab: '12.23(수)', badge: '제3일', title: '한국교육원 & 미야지마', meal: '조식 호텔식 · 중식 현지식 · 석식 현지식',
+      tip: '- 한국교육원: 공공기관 방문입니다. 단정한 복장과 바른 자세로 안내를 경청합니다.\n- 야생 사슴: 먹이 주기는 금지입니다. 종이 팸플릿이나 여권을 물고 갈 수 있으니 소지품을 잘 챙깁니다.\n- 미센산 방한: 정상 부근은 바닷바람으로 평지보다 훨씬 춥습니다. 두꺼운 겉옷, 장갑, 핫팩을 챙깁니다.\n- 자유시간: 오모테산도 상점가에서도 반드시 조원과 함께 움직이고, 조별 보고를 합니다.',
       items: [
-        { at: '08:00', t: '08:00 – 09:30', ti: '조식 후 견학지 이동', su: '' },
-        { at: '09:30', t: '오전', ti: '한국교육원 및 히로시마 대학 캠퍼스 투어', su: '' },
-        { at: '13:00', t: '오후', ti: '미야지마로 이동 (선박 탑승)', su: '이쓰쿠시마 신사, 미센산 로프웨이, 오모테산도 상점가 자유시간' },
-        { at: '18:30', t: '석식 후', ti: '히로시마로 이동(약 1시간) 및 호텔 휴식', su: '' } ] },
-    { d: '2026-12-24', tab: '12.24(목)', badge: '제4일', title: '히로시마성 및 귀국',
-      tip: '- 히로시마성: 천수각은 2026년 3월에 문을 닫아 외관만 관람합니다.\n- 귀국 준비: 체크아웃 전에 여권과 충전기, 객실에 두고 온 물건이 없는지 확인합니다.',
+        { at: '08:00', t: '08:00', ti: '호텔 조식 및 집결 후 이동', su: '🍱 조식: 호텔식' },
+        { at: '09:30', t: '09:30', ti: '히로시마 한국교육원', su: '한국교육원 주요 업무 및 소개' },
+        { at: '10:00', t: '교육원 방문 후', ti: '미야지마로 이동 (약 1시간, 배 탑승)', su: '' },
+        { at: '11:00', t: '11:00', ti: '이쓰쿠시마 신사, 미센산 로프웨이 문화체험', su: '세계문화유산' },
+        { at: '12:30', t: '12:30', ti: '중식 후 오모테산도 상점가 자유시간', su: '🍱 중식: 현지식 · 반드시 조원과 함께, 모이는 시간·장소는 현장에서 공지' },
+        { at: '17:30', t: '자유시간 후', ti: '히로시마로 이동 (약 1시간)', su: '' },
+        { at: '19:00', t: '19:00', ti: '석식 후 호텔 휴식', su: '🍱 석식: 현지식' },
+        { at: '21:00', t: '21:00 / 22:00', ti: '저녁 점호 · 22:00 취침', su: '조장·부조장이 객실 인원 보고 · 다음 날 체크아웃 짐 정리' } ] },
+    { d: '2026-12-24', tab: '12.24(목)', badge: '제4일', title: '히로시마성 및 귀국', meal: '조식 호텔식 · 중식 현지식 또는 공항식',
+      tip: '- 히로시마성: 천수각은 2026년 3월에 문을 닫아 외관만 관람합니다.\n- 체크아웃: 여권·충전기 등 두고 온 물건이 없는지 조별로 서로 확인합니다.\n- 면세: 면세로 산 물건은 짐을 부치기 전에 세관 확인을 받으니 기내 가방에 따로 챙깁니다.',
       items: [
-        { at: '08:00', t: '08:00 – 09:00', ti: '호텔 조식 후 체크아웃', su: '' },
-        { at: '09:00', t: '09:00 – 10:30', ti: '히로시마 성 및 문화체험', su: '' },
-        { at: '10:30', t: '10:30 – 13:30', ti: '공항으로 이동 및 수속 준비', su: '' },
-        { at: '16:15', t: '16:15 – 18:00', ti: '히로시마 출발, 인천 도착 (7C1618)', su: '' },
-        { at: '22:00', t: '22:00', ti: '김천 본교 도착 및 해산', su: '' } ] }
+        { at: '08:00', t: '08:00', ti: '호텔 조식 및 집결 후 체크아웃', su: '🍱 조식: 호텔식' },
+        { at: '09:00', t: '09:00', ti: '히로시마성 및 문화체험', su: '천수각은 외관만 관람' },
+        { at: '10:30', t: '10:30', ti: '공항으로 이동 (약 1시간)', su: '' },
+        { at: '13:30', t: '13:30', ti: '공항 도착, 중식 후 출국 수속 준비', su: '🍱 중식: 현지식 또는 공항식' },
+        { at: '16:15', t: '16:15', ti: '히로시마 공항 출발 (제주항공 7C1618)', su: '이륙 전 부모님께 연락' },
+        { at: '18:00', t: '18:00', ti: '인천공항 T1 도착 후 입국 수속', su: '도착 후 부모님께 연락' },
+        { at: '22:00', t: '22:00', ti: '김천 본교 도착 및 해산', su: '보호자와 함께 귀가' } ] }
   ],
   missions: [
-    { id: 'm1', icon: '🤝', title: '가베고 버디 교류', when: '22일', desc: '버디와 함께 수업을 듣고 한국 학교생활과의 차이점 3가지를 찾아 인증샷과 함께 기록하기. 직접 써 본 일본어도 적어 주세요.', ph: '1. 차이점 첫 번째…\n2. 차이점 두 번째…\n3. 차이점 세 번째…\n\n써 본 일본어: …' },
+    { id: 'm1', icon: '🤝', title: '가베고 버디 교류', when: '22일', desc: '버디와 함께 수업을 듣고 한국 학교생활과의 차이점 3가지를 찾아 인증샷과 함께 기록하기. 직접 써 본 일본어·영어 표현도 적어 주세요.', ph: '1. 차이점 첫 번째…\n2. 차이점 두 번째…\n3. 차이점 세 번째…\n\n써 본 표현: …' },
     { id: 'm2', icon: '🎤', title: '평화 릴레이 인터뷰', when: '22일', desc: '평화기념공원과 한국인 위령비 방문 후, 조원 4명이 돌아가며 느낀 점을 1분 내외 릴레이 인터뷰 영상으로 제출하기.', ph: '영상에 대한 한 줄 소개 (선택)' },
-    { id: 'm3', icon: '🎬', title: '문화탐방 숏폼', when: '자유', desc: '오노미치 상점가 또는 미야지마를 배경으로 세계시민동아리의 특색을 살린 숏폼 영상 만들기. 1분 이내, 편집 앱에서 720p로 내보내면 잘 올라갑니다.', ph: '영상 제목이나 한 줄 소개 (선택)' }
+    { id: 'm3', icon: '🎬', title: '문화탐방 숏폼', when: '자유', desc: '오노미치 상점가 또는 미야지마를 배경으로 세계시민동아리의 특색을 살린 숏폼 영상 만들기. 1분 이내, 편집 앱에서 720p로 내보내면 잘 올라갑니다.', ph: '영상 제목이나 한 줄 소개 (선택)' },
+    { id: 'm4', icon: '✍️', title: '방문기 (귀국 후, 개인 제출)', when: '귀국 후', desc: '내년 신입생에게 전할 방문기를 씁니다. 이 미션은 조별이 아니라 한 사람씩 제출합니다. 가장 기억에 남는 사진도 함께 올려 주세요.', ph: '1. 가장 기억에 남는 순간:\n2. 가베고 친구와의 교류:\n3. 배운 점:\n4. 후배에게 한마디:' }
+  ],
+  quests: [
+    { id: 'q1', day: '1일차', place: '센코지 공원 전망대', title: '전망대에서 네 가지 찾기', desc: '철길, 상점가 아케이드, 좁은 바다(오노미치 수도), 건너편 섬의 조선소 크레인을 찾아 사진으로 남기세요. 위에서부터 오노미치의 역사가 층층이 보입니다.', staff: '언덕 위 절 → 계단 골목 → 철길(1891) → 상점가(옛 큰길) → 바다 → 조선소(1896~) 순서로 짚어 주세요. "왜 절이 높은 곳에 있을까?" — 평지는 항구와 상점에 쓰고, 바다에서 잘 보이는 곳에 절을 세웠다는 점으로 연결.' },
+    { id: 'q2', day: '1일차', place: '혼도리 상점가', title: '메이지보다 오래된 가게 찾기', desc: '간판이나 가게 안내에서 창업 연도를 찾아보세요. 1868년(메이지 유신)보다 오래된 가게를 찾으면 성공! 골목 사이로 바다가 보이는 곳도 찾아보세요.', staff: '에도시대 간선도로 사이고쿠카이도 자리에 생긴 약 1.2km 아케이드. 1804년 창업 칠기점 등 100년 넘은 가게가 여럿. 고양이 골목 등 좁은 골목은 흩어지기 쉬우니 집결 지점(상점가 입구 동상 앞 등)을 정해 두세요.' },
+    { id: 'q3', day: '2일차', place: '평화기념공원', title: '한 줄로 이어진 기도의 축', desc: '평화기념자료관 앞에서 위령비, 평화의 등불, 원폭돔이 한 줄로 보이는 자리를 찾아 사진으로 남기세요. 사진은 묵념을 마친 뒤 차분하게, 브이 포즈는 하지 않습니다.', staff: '단게 겐조 설계의 축선. 평화의 등불(1964)은 핵무기가 없어질 때까지 타고, 불씨 하나는 미야지마 미센산의 "꺼지지 않는 불"에서 왔어요 → 3일차와 연결. 자료관 관람 뒤 5분 정도 느낌을 나누는 시간을 두세요.' },
+    { id: 'q4', day: '2일차', place: '한국인 원폭희생자 위령비', title: '비문 함께 읽기', desc: '조별로 묵념한 뒤 비문을 함께 읽어요. 위령비 받침은 어떤 동물이고 왜 그 모양일까요? 알게 된 것과 느낀 점을 한두 줄로 적어 주세요.', staff: '1970년 민단 히로시마 본부가 공원 밖 강가에 세웠다가 1999년 공원 안으로 이전. 거북 받침(영혼이 거북 등을 타고 하늘에 오른다는 옛이야기)과 쌍룡 관, 돌은 한국에서 다듬어 옴(높이 5m). 매년 8월 5일 위령제.' },
+    { id: 'q5', day: '2일차', place: '긴타이쿄', title: '아치 세기와 성 찾기', desc: '다리의 아치가 몇 개인지 세어 보고, 다리와 산 위의 이와쿠니성이 함께 보이는 사진을 찍어 보세요. 왜 가운데 세 아치가 더 높을까요?', staff: '나무 짜맞춤 5연 아치. 1950년 태풍으로 떠내려간 뒤 전통 공법으로 재건. 성은 1962년 재건 때 다리와 함께 보이도록 원래 자리에서 약 50m 남쪽에 세움. 강변으로 내려가 아치 밑면 보여 주기. 로프웨이 마지막 운행 시간 확인.' },
+    { id: 'q6', day: '3일차', place: '한국교육원', title: '현장 인터뷰', desc: '조별로 질문 하나를 준비해 교육원 선생님께 여쭙고, 들은 답을 정리해 올려 주세요. 예) 히로시마에서 한국어를 배우는 일본 사람은 왜 배우나요?', staff: '한국 정부의 재외 교육기관. 재일동포 교육과 일본 시민 한국어 교육을 맡음. 가베고와의 교류를 이어 갈 현지 창구이니 연락처를 받아 두세요.' },
+    { id: 'q7', day: '3일차', place: '이쓰쿠시마 신사', title: '바다 위의 문', desc: '바다 위에 선 큰 도리이 사진을 찍고, 도리이가 바다 밑에 박혀 있는지 알아보세요. 사슴에게 먹이를 주지 않고 지도·여권을 잘 챙깁니다.', staff: '1875년에 세운 8대째, 높이 약 16m·무게 약 60t으로 땅에 박지 않고 자기 무게로 서 있음. 미센산 "꺼지지 않는 불"이 평화의 등불 불씨로 쓰였다는 점을 전날과 연결. 배 승·하선 때 인원 확인.' },
+    { id: 'q8', day: '4일차', place: '히로시마성', title: '천수 밖에서 찾기', desc: '천수각은 문을 닫아 외관만 볼 수 있어요. 대본영 터의 주춧돌이나 원폭을 견딘 나무의 안내판을 찾아 사진으로 남기세요.', staff: '1589 모리 데루모토 축성 → 1894 청일전쟁 대본영 → 1945 원폭으로 붕괴 → 1958 재건 → 2026.3 내부 공개 종료. 니노마루는 무료(9:00~16:30). "잉어성" 별명과 카프 야구 이야기로 마무리.' }
   ],
   guide: {
-    check: '여권 (가장 중요!)\n단정하고 편안한 복장 (학교 방문용 포함)\n두꺼운 겉옷, 장갑, 핫팩 (12월 방한용)\n편안한 운동화 (많이 걷습니다)\n110V 어댑터(돼지코) 및 보조배터리\n세면도구 및 상비약\n접이식 우산\n환전한 엔화 및 개인 용돈\n필기도구 및 수첩',
-    rules: '- 시간 엄수: 집합 시간을 반드시 지킵니다. (5분 전 대기)\n- 무단 이탈 금지: 개인 행동을 금하며, 이동할 때는 조별로 함께 다닙니다.\n- 여권 관리: 여권은 항상 본인이 잘 보관합니다.\n- 학교 방문 예절: 단정한 복장과 바른 태도를 유지하고 적극적으로 교류에 참여합니다.\n- 버스 안전: 전용 버스에서는 안전벨트를 꼭 매고, 쓰레기는 본인이 챙겨서 내립니다.\n- 비상 상황: 길을 잃거나 문제가 생기면 즉시 조장과 선생님께 연락합니다. (오른쪽 위 📞)',
-    manner: '# 식사 예절\n- 식사 전 "이타다키마스", 식사 후 "고치소-사마데시타"라고 인사합니다.\n- 젓가락으로 음식을 주고받지 않습니다.\n- 밥그릇과 국그릇은 손에 들고 먹는 것이 일반적입니다.\n# 호텔 생활\n- 밤늦게 복도에 모여 떠들거나 다른 방 문을 크게 두드리지 않습니다.\n- 조식 뷔페에서는 공용 집게를 쓰고, 먹을 만큼만 여러 번 나누어 담아 남기지 않습니다.\n- 객실 비품을 훼손하지 않습니다.\n# 공공장소\n- 대중교통과 실내에서는 통화를 삼가고 조용히 합니다.\n- 줄서기 문화가 철저하므로 새치기하지 않습니다.\n- 걸어 다니며 음식을 먹는 것은 삼갑니다.',
-    spots: '- 히로시마: 혼슈 서남부의 평화의 도시이자 물의 도시. 원자폭탄의 아픔을 딛고 평화를 상징하는 도시가 되었습니다. 히로시마풍 오코노미야키와 굴 요리가 유명합니다.\n- 가베고등학교: 히로시마 현립 고등학교. 다도·카구라(전통 무용) 등 동아리 활동이 활발하며, 버디(짝꿍)와 함께 학교생활을 체험합니다.\n- 오노미치 (1일차): 바다와 언덕이 어우러진 항구도시.\n- 평화기념공원·한국인 위령비 (2일차): 전쟁의 참상을 알리고 평화를 기원하는 공간.\n- 이와쿠니·긴타이쿄 (2일차): 나무로 만든 5연속 아치교와 이와쿠니 성.\n- 미야지마·이쓰쿠시마 신사 (3일차): 바다 위 붉은 도리이로 유명한 신사. 섬 곳곳에 사슴이 삽니다.\n- 히로시마성 (4일차): 천수각은 노후화로 2026년 3월에 문을 닫아 외관만 볼 수 있습니다.'
+    check: '여권 (출국 날 선생님께 제출, 인솔 교사가 보관)\n여권 사본 사진을 휴대폰에 저장\nVisit Japan Web 등록 (선생님 안내에 따라)\n외교부 \'해외안전여행\' 앱 설치\n데이터 로밍 또는 eSIM 준비\n환전한 엔화와 체크카드·트래블카드\n110V 어댑터(돼지코)와 보조배터리 (기내 가방에)\n두꺼운 겉옷, 장갑, 핫팩 (12월 방한용)\n단정한 복장(학교 방문용)과 단체티\n편한 운동화와 객실용 슬리퍼\n개인 세면도구와 상비약\n접이식 우산\n관광용 작은 가방\n필기도구와 수첩',
+    rules: '# 조별 생활\n- 조별 이동: 공항·버스·관광지·호텔까지 모든 이동은 조 단위로 합니다. 자유시간에도 조원과 함께 움직입니다.\n- 시간 엄수: 집결 시간을 거꾸로 계산해 5분 전에 도착합니다.\n- 비상 보고: 늦을 때, 길을 잃었을 때, 아플 때, 물건을 잃어버렸을 때 혼자 해결하지 말고 조장(없으면 부조장)에게 알리고, 조장이 선생님께 보고합니다.\n- 조원과 떨어지면: 마지막에 있던 자리에서 기다리며 조장과 선생님께 연락합니다.\n# 호텔·점호\n- 아침 점호: 07:00~08:00, 조장·부조장이 객실 인원을 보고합니다.\n- 저녁 점호: 21:00, 조장·부조장이 객실 인원을 보고합니다.\n- 취침: 22:00\n- 객실 사이 이동 금지: 같은 조 객실도 마찬가지입니다.\n- 밤 외출 금지: 교사 허락 없이 객실 밖으로 나가지 않습니다.\n- 객실 안전: 소음·전열기·화재에 주의하고, 귀중품은 금고에 두거나 몸에 지닙니다.\n- 체크아웃: 두고 온 물건이 없는지 조별로 서로 확인합니다.\n# 이동·안전\n- 왼쪽 통행: 일본은 차가 왼쪽으로 다닙니다. 길을 건널 때와 에스컬레이터에서 특히 조심합니다.\n- 버스: 안전벨트를 매고, 쓰레기는 본인이 챙겨서 내립니다.\n- 여권: 인솔 교사가 모두 보관하고 출입국 수속 때만 나눠 줍니다. 수속이 끝나면 바로 다시 걷습니다.\n# 공지·연락\n- 공지 확인: 일정과 집결 장소는 현지 사정에 따라 바뀔 수 있습니다. 단톡방과 앱 공지를 수시로 확인합니다.\n- 부모님 연락: 인솔 교사가 학부모님께 따로 연락하지 않습니다. 정해진 때에 직접 연락합니다. (일정·안내 → 부모님 연락 체크)\n- 연락이 안 될 때: 휴대폰 문제로 부모님과 연락이 안 되면 곧바로 선생님께 말합니다.\n# 규칙 위반\n- 무단 이탈, 교사 지시 불이행, 객실 규칙 위반은 귀교 후 교칙에 따라 처리합니다.',
+    manner: '# 가베고 교류 예절\n- 인사: 눈을 맞추고 가볍게 목례합니다. 영어 자기소개를 미리 연습합니다.\n- 수업 참관: 조용히 지켜보고 수업을 방해하지 않습니다.\n- 사진 촬영: 허락받은 뒤에만 찍습니다. 일본 학생 얼굴 사진은 SNS에 올리지 않습니다.\n- 시설 이용: 허락 없이 교실·기물을 만지지 않고, 쓰레기는 가지고 나옵니다.\n- 선물: 두 손으로 주고받습니다.\n- 마음가짐: 우리는 김천중앙고의 얼굴이라는 점을 기억합니다.\n# 식사 예절\n- 식사 전 "이타다키마스", 식사 후 "고치소-사마데시타"라고 인사합니다.\n- 젓가락으로 음식을 주고받지 않습니다.\n- 밥그릇과 국그릇은 손에 들고 먹는 것이 일반적입니다.\n# 호텔 생활\n- 밤늦게 복도에 모여 떠들거나 다른 방 문을 크게 두드리지 않습니다.\n- 조식 뷔페에서는 공용 집게를 쓰고, 먹을 만큼만 여러 번 나누어 담아 남기지 않습니다.\n- 객실 비품을 훼손하지 않습니다.\n# 공공장소\n- 대중교통과 실내에서는 통화를 삼가고 조용히 합니다.\n- 줄서기 문화가 철저하므로 새치기하지 않습니다.\n- 걸어 다니며 음식을 먹는 것은 삼갑니다.',
+    spots: '- 히로시마: 혼슈 서남부의 평화의 도시이자 물의 도시. 원자폭탄의 아픔을 딛고 평화를 상징하는 도시가 되었습니다. 히로시마풍 오코노미야키와 굴 요리가 유명합니다.\n- 가베고등학교: 히로시마 현립 고등학교. 다도·카구라(전통 무용) 등 동아리 활동이 활발하며, 버디(짝꿍)와 함께 학교생활을 체험합니다.\n- 오노미치 (1일차): 바다와 언덕이 어우러진 항구도시.\n- 평화기념공원·한국인 위령비 (2일차): 전쟁의 참상을 알리고 평화를 기원하는 공간.\n- 이와쿠니·긴타이쿄 (2일차): 나무로 만든 5연속 아치교와 이와쿠니 성.\n- 히로시마 한국교육원 (3일차): 한국 정부(교육부)가 운영하는 재외 교육기관. 재일동포 교육과 일본 시민의 한국어 교육을 맡습니다.\n- 미야지마·이쓰쿠시마 신사 (3일차): 바다 위 붉은 도리이로 유명한 신사. 섬 곳곳에 사슴이 삽니다.\n- 오모테산도 상점가 (3일차): 선착장에서 신사로 가는 참배길. 단풍잎 모양 과자 모미지 만주가 명물입니다.\n- 히로시마성 (4일차): 천수각은 노후화로 2026년 3월에 문을 닫아 외관만 볼 수 있습니다.',
+    info: '# 기본 정보\n- 시차: 없습니다. 한국과 같은 시간입니다.\n- 화폐: 엔(¥)을 씁니다. 동전을 많이 쓰니 동전 지갑이 편합니다.\n- 전압: 110V입니다. 돼지코 어댑터가 필요합니다.\n- 통행: 차가 왼쪽으로 다닙니다.\n# 12월 히로시마 날씨\n- 기온: 평균 최고 약 13℃, 최저 약 4℃입니다.\n- 바닷바람: 미야지마·미센산과 바닷가는 훨씬 춥습니다. 겹쳐 입을 옷을 챙깁니다.\n- 날씨 확인: 홈 화면에서 오늘·내일 날씨를 볼 수 있습니다.',
+    airport: '# 수하물\n- 위탁 수하물: 1개, 세 변의 합 158cm 이내. 무게 기준은 항공권 조건에 따라 다르니 여행사·선생님 안내를 따릅니다. (가이드북 기준: 일반 항공 23kg, 저비용 항공 10~15kg)\n- 기내 수하물: 1개, 10kg 이내, 55×20×40cm 이내\n- 액체류: 100ml 이하 용기에 담아야 기내에 가지고 탈 수 있습니다.\n- 탑승구: 탑승구에서는 짐을 맡길 수 없습니다. 면세품까지 합쳐 기내 가방이 규격을 넘지 않게 합니다.\n# 보조배터리\n- 위탁 금지: 부치는 짐에 넣지 않고 반드시 기내 가방에 넣습니다.\n- 용량: 100Wh 이하 최대 5개, 100~160Wh는 항공사 승인 시 2개, 160Wh 초과는 반입 금지입니다.\n- 단락 방지: 충전 단자에 절연테이프를 붙이거나 비닐봉투·파우치에 넣습니다.\n- 기내: 몸에 지니거나 앞좌석 주머니에 두고(선반 보관 금지), 기내에서 충전하거나 쓰지 않습니다.\n# 일본 면세 (2026년 11월부터 사후 환급)\n- 매장: 면세 가능 매장에서 여권으로 면세 대상인지 확인하고, 세금 포함 가격으로 결제합니다. 환급 방법을 매장에서 꼭 물어봅니다.\n- 공항: 짐을 부치기 전에 세관 확인을 받습니다. 산 물건은 기내 가방에 따로 챙깁니다.\n- 환급: 세관 확인이 끝나면 현금 또는 카드 결제 취소로 환급됩니다. 세관이 공항에서 현금을 바로 주는 것은 아닙니다.',
+    disaster: '# 지진이 나면\n- 엘리베이터 안: 모든 층 버튼을 눌러 가장 먼저 열리는 층에서 내린 뒤 계단을 이용합니다.\n- 전철·버스 안: 손잡이나 기둥을 잡아 넘어지지 않게 하고, 멈추면 안내에 따릅니다.\n- 산·바다: 산에서는 산사태, 바닷가에서는 지진해일에 주의합니다.\n- 지진해일 특보: 해안에서 벗어나 멀리 높은 곳으로 대피합니다. 시간이 없으면 3층 이상 건물이나 해발 10m 이상인 곳으로 갑니다. 특보가 해제될 때까지 내려오지 않습니다.\n# 불이 나면\n- 알리기: 화재 경보가 울리면 확인하러 가지 말고 소리쳐 주변 사람에게 알립니다.\n- 문 확인: 손등으로 문손잡이를 만져 뜨거우면 문을 열지 않습니다.\n- 대피: 엘리베이터는 타지 않고 계단으로 지상까지 대피합니다.\n- 신고: 안전하게 대피한 뒤 119에 신고합니다.\n- 인원 확인: 대피 후 조장이 조원 인원을 확인하고 선생님께 알립니다.',
+    money: '# 권장 용돈 (3박 4일)\n- 간식·음료: 5,000엔\n- 기념품: 10,000~15,000엔\n- 비상금: 5,000엔 (따로 보관)\n- 합계: 20,000~25,000엔 (최대 30,000엔)\n# 쓰는 방법\n- 식사: 모두 제공됩니다. 용돈은 간식·기념품·비상금용입니다.\n- 결제: 체크카드·트래블카드와 현금 환전을 함께 씁니다.\n- 보관: 현금은 한 곳에 몰지 말고 나눠 보관합니다.'
   },
   places: [
     { name: '🏨 그랜드 프린스 호텔 히로시마 (숙소)', jp: 'グランドプリンスホテル広島\n広島県広島市南区元宇品町23-1', q: 'グランドプリンスホテル広島', note: '3박 모두 이 호텔입니다.' },
@@ -311,6 +344,7 @@ const DEF = {
     { name: '평화기념공원 · 한국인 위령비 (2일차)', jp: '平和記念公園 韓国人原爆犠牲者慰霊碑', q: '韓国人原爆犠牲者慰霊碑 平和記念公園', note: '' },
     { name: '긴타이쿄 · 이와쿠니 성 (2일차)', jp: '錦帯橋（岩国市）', q: '錦帯橋', note: '' },
     { name: '미야지마 · 이쓰쿠시마 신사 (3일차)', jp: '嚴島神社（宮島）', q: '嚴島神社', note: '' },
+    { name: '오모테산도 상점가 (3일차 자유시간)', jp: '宮島表参道商店街', q: '宮島表参道商店街', note: '모이는 시간과 장소는 현장에서 공지합니다.' },
     { name: '히로시마성 (4일차)', jp: '広島城', q: '広島城', note: '천수각은 외관만 관람합니다.' },
     { name: '✈️ 히로시마 공항', jp: '広島空港', q: '広島空港', note: '' }
   ],
@@ -319,15 +353,37 @@ const DEF = {
     { label: '주히로시마 대한민국 총영사관', sub: '여권 분실 등 긴급 상황', tel: '+81-82-568-0502' },
     { label: '영사콜센터 (24시간)', sub: '외교부 해외 안전 상담', tel: '+82-2-3210-0404' },
     { label: '일본 경찰', sub: '사건·사고', tel: '110' },
-    { label: '일본 구급·화재', sub: '응급 환자, 화재', tel: '119' }
+    { label: '일본 구급·화재', sub: '응급 환자, 화재', tel: '119' },
+    { label: '🏥 히로시마 적십자·원폭병원', sub: '1-9-6 Sendamachi, Naka-ku · 영어 진료 지원', tel: '+81-82-241-3111' },
+    { label: '🏥 히로시마 현립병원', sub: '1-5-54 Ujinakanda, Minami-ku · 영어 진료 지원', tel: '+81-82-254-1818' },
+    { label: '🏥 주덴병원', sub: '3-4-27 Otemachi, Naka-ku · 영어 진료 지원', tel: '+81-82-241-8221' },
+    { label: '🏥 히로시마 평송병원', sub: '11-27 Hijiyama Honmachi, Minami-ku · 영어 진료 지원', tel: '+81-82-256-3650' }
+  ],
+  parents: [
+    { d: '2026-12-21', at: '07:30', label: '1일차 · 인천공항 이륙 전' },
+    { d: '2026-12-21', at: '10:30', label: '1일차 · 히로시마 입국 수속 후' },
+    { d: '2026-12-21', at: '19:30', label: '1일차 · 호텔 도착 후' },
+    { d: '2026-12-22', at: '08:00', label: '2일차 · 아침 점호 후' },
+    { d: '2026-12-22', at: '20:00', label: '2일차 · 호텔 도착 후' },
+    { d: '2026-12-23', at: '08:30', label: '3일차 · 아침 점호 후' },
+    { d: '2026-12-23', at: '20:00', label: '3일차 · 호텔 도착 후' },
+    { d: '2026-12-24', at: '08:30', label: '4일차 · 아침 점호 후' },
+    { d: '2026-12-24', at: '16:00', label: '4일차 · 히로시마 이륙 전' },
+    { d: '2026-12-24', at: '18:30', label: '4일차 · 인천공항 도착 후' }
   ],
   bingo: '도리이\n사슴\n오코노미야키\n긴타이쿄\n종이학\n노면전차\n버디와 한 컷\n일본어 간판\n조원 전원 점프샷'
 };
 const PHRASES = [
   ['인사', [['안녕하세요 (아침)', 'おはようございます', '오하요- 고자이마스'], ['안녕하세요 (낮)', 'こんにちは', '곤니치와'], ['처음 뵙겠습니다', 'はじめまして', '하지메마시테'], ['잘 부탁합니다', 'よろしくお願いします', '요로시쿠 오네가이시마스'], ['감사합니다', 'ありがとうございます', '아리가토- 고자이마스']]],
   ['버디와 대화', [['제 이름은 ○○입니다', '私の名前は○○です', '와타시노 나마에와 ○○데스'], ['만나서 반갑습니다', 'お会いできて嬉しいです', '오아이데키테 우레시이데스'], ['한국에서 왔습니다', '韓国から来ました', '간코쿠카라 키마시타'], ['어떤 K-pop 아이돌을 좋아하나요?', 'どのK-POPアイドルが好きですか', '도노 케이폿푸 아이도루가 스키데스카'], ['같이 사진 찍어도 될까요?', '一緒に写真を撮ってもいいですか', '잇쇼니 샤신오 톳테모 이이데스카'], ['인스타그램 교환할 수 있을까요?', 'インスタ教えてもらえますか', '인스타 오시에테 모라에마스카'], ['이것은 무엇인가요?', 'これは何ですか', '코레와 난데스카'], ['한 번 더 말해 주세요', 'もう一度お願いします', '모- 이치도 오네가이시마스'], ['오늘 정말 즐거웠어요. 감사합니다', '今日は本当に楽しかったです。ありがとうございます', '쿄-와 혼토-니 타노시캇타데스. 아리가토- 고자이마스']]],
-  ['상점·식당', [['죄송합니다 / 저기요', 'すみません', '스미마센'], ['이거 얼마인가요?', 'これ、いくらですか', '코레, 이쿠라데스카'], ['이걸로 주세요', 'これお願いします', '코레 오네가이시마스'], ['봉투는 필요 없어요', '袋はいりません', '후쿠로와 이리마센'], ['화장실은 어디인가요?', 'トイレはどこですか', '토이레와 도코데스카'], ['잘 먹겠습니다', 'いただきます', '이타다키마스'], ['잘 먹었습니다', 'ごちそうさまでした', '고치소-사마데시타']]],
+  ['상점·식당', [['죄송합니다 / 저기요', 'すみません', '스미마센'], ['메뉴판 주세요', 'メニューをください', '메뉴-오 쿠다사이'], ['이거 얼마인가요?', 'これ、いくらですか', '코레, 이쿠라데스카'], ['이걸로 주세요', 'これお願いします', '코레 오네가이시마스'], ['계산해 주세요', 'お会計お願いします', '오카이케- 오네가이시마스'], ['봉투는 필요 없어요', '袋はいりません', '후쿠로와 이리마센'], ['화장실은 어디인가요?', 'トイレはどこですか', '토이레와 도코데스카'], ['잘 먹겠습니다', 'いただきます', '이타다키마스'], ['잘 먹었습니다', 'ごちそうさまでした', '고치소-사마데시타']]],
   ['긴급 상황', [['도와주세요', '助けてください', '타스케테 쿠다사이'], ['길을 잃었어요', '道に迷いました', '미치니 마요이마시타'], ['몸이 안 좋아요', '具合が悪いです', '구아이가 와루이데스']]]
+];
+/* 교류 언어는 영어 — [한국어 뜻, 영어] */
+const EN_PHRASES = [
+  ['자기소개', [['안녕, 만나서 반가워!', 'Hi! Nice to meet you.'], ['내 이름은 ○○야', 'My name is ○○.'], ['한국 김천에서 왔어', "I'm from Gimcheon, Korea."], ['김천중앙고 1학년이야', "I'm a first-year student at Gimcheon Jungang High School."], ['내 취미는 ○○야', 'My hobby is ○○.'], ['우리 학교에는 전공 학과가 다섯 개 있어', 'Our school has five technical departments.']]],
+  ['버디와 대화', [['너는 취미가 뭐야?', 'What do you like to do in your free time?'], ['어떤 K-pop 그룹 좋아해?', 'What K-pop group do you like?'], ['어떤 동아리에 있어?', 'What club are you in?'], ['같이 사진 찍어도 될까?', 'Can we take a picture together?'], ['인스타그램 교환할래?', 'Can we exchange Instagram?'], ['천천히 말해 줄래?', 'Could you speak slowly, please?'], ['한 번 더 말해 줄래?', 'Could you say that again?']]],
+  ['작별 인사', [['오늘 정말 즐거웠어', 'I really enjoyed today.'], ['고마워, 잊지 못할 거야', "Thank you. I'll never forget this."], ['한국에 꼭 놀러 와!', 'Please come visit Korea!'], ['계속 연락하자', "Let's keep in touch."]]]
 ];
 /* ============================================================ */
 
@@ -411,6 +467,12 @@ const C = k => { const v = S.content?.[k]; if (v == null || v === '') return DEF
 const G = k => S.content?.guide?.[k] || DEF.guide[k];
 const missions = () => C('missions');
 const mNo = id => missions().findIndex(m => m.id === id) + 1;
+const quests = () => C('quests');
+const qOf = id => quests().find(q => q.id === id);
+const tagLabel = t => { const n = mNo(t); if (n) return `🎯 미션 ${n}`; const q = qOf(t); return q ? `🔎 ${q.place}` : ''; };
+const isTask = t => !!tagLabel(t);
+const rankOf = id => (S.content?.ranks || {})[id] || '';
+const RANKS = ['조장', '부조장'];
 const myRooms = () => (isStaff() ? ['all', ...GS, ...students().map(u => 'dm_' + u.id).filter(r => r === room || Object.keys(S.chat[r] || {}).length)] : ['all', me.group, 'dm_' + uid]);
 const roomName = r => (r === 'all' ? '전체' : r.startsWith('dm_') ? (isStaff() ? `💬 ${S.users[r.slice(3)]?.name || '학생'}` : '💬 선생님께') : GROUPS[r] + (isStaff() ? '' : ' (우리 조)'));
 const seen = k => ls.get('seen', {})[k] || 0;
@@ -485,13 +547,13 @@ async function fetchWeather() {
 /* ---------- 공통 조각 ---------- */
 function postCard(p, detail) {
   const rs = S.reactions[p.id] || {}, mine = rs[uid]?.e, cs = Object.keys(S.comments[p.id] || {}).length;
-  const media = arr(p.media), n = mNo(p.tag);
+  const media = arr(p.media);
   const mh = media.length ? `<div class="media n${Math.min(media.length, 5)}">${media.map((x, i) => x.t === 'v'
     ? `<button class="vtile" data-act="view" data-pid="${p.id}" data-i="${i}"><video src="${esc(vidUrl(x))}#t=0.5" preload="metadata" muted playsinline></video><span>▶</span></button>`
     : `<img src="${esc(thumb(x.u))}" loading="lazy" alt="" data-act="view" data-pid="${p.id}" data-i="${i}">`).join('')}</div>` : '';
   const link = safeUrl(p.link);
   return `<div class="card post">
-    <div class="head">${av(p.name, p.group)}<div><div class="nm">${esc(p.name)}<span class="gtag">${GROUPS[p.group] || ''}</span>${n ? `<span class="mtag">🎯 미션 ${n}</span>` : ''}</div><div class="meta">${fmtTime(tsOf(p))}</div></div></div>
+    <div class="head">${av(p.name, p.group)}<div><div class="nm">${esc(p.name)}<span class="gtag">${GROUPS[p.group] || ''}</span>${tagLabel(p.tag) ? `<span class="mtag">${esc(tagLabel(p.tag))}</span>` : ''}</div><div class="meta">${fmtTime(tsOf(p))}</div></div></div>
     ${p.text ? `<p class="txt">${esc(p.text)}</p>` : ''}${mh}
     ${link ? `<a class="linkbox" href="${esc(link)}" target="_blank" rel="noopener">🔗 ${esc(link)}</a>` : ''}
     <div class="reacts">${EMOJIS.map(e => { const c = Object.values(rs).filter(r => r.e === e).length; return `<button class="rb ${mine === e ? 'on' : ''}" data-act="react" data-pid="${p.id}" data-e="${e}">${e}${c ? `<b>${c}</b>` : ''}</button>`; }).join('')}
@@ -512,7 +574,7 @@ function bellItems() {
     if (p.uid === uid) {
       entries(S.comments[p.id]).forEach(c => c.uid !== uid && it.push({ ts: tsOf(c), ic: '💬', tx: `${c.name}님의 댓글: ${c.text}`, pid: p.id }));
       Object.entries(S.reactions[p.id] || {}).forEach(([u, r]) => u !== uid && it.push({ ts: tsOf(r), ic: r.e, tx: `${r.name}님이 내 글에 반응했어요`, pid: p.id }));
-    } else if (isStaff() && mNo(p.tag)) it.push({ ts: tsOf(p), ic: '🎯', tx: `${GROUPS[p.group]} ${p.name} · 미션 ${mNo(p.tag)} 제출`, pid: p.id });
+    } else if (isStaff() && isTask(p.tag)) it.push({ ts: tsOf(p), ic: mNo(p.tag) ? '🎯' : '🔎', tx: `${GROUPS[p.group] || ''} ${p.name} · ${tagLabel(p.tag)} 제출`, pid: p.id });
   });
   return it.sort((a, b) => b.ts - a.ts).slice(0, 60);
 }
@@ -538,16 +600,24 @@ function rollCards() {
   const stu = students();
   return entries(S.roll).filter(r => r.open).sort((a, b) => tsOf(b) - tsOf(a)).map(r => {
     const ch = S.rollChecks[r.id] || {}; let body, cnt;
-    if (r.kind === 'group') {
+    if (r.kind === 'cabin') {
+      let reps = stu.filter(s => RANKS.includes(rankOf(s.id))); const fb = !reps.length; if (fb) reps = stu;
+      cnt = `${reps.filter(s => ch[s.id]).length}/${reps.length}${fb ? '명' : '실'}`;
+      const chip = s => { const rm = S.info?.[s.id]?.room, lb = `${rankOf(s.id) ? rankOf(s.id) + ' ' : ''}${esc(s.name)}${rm ? ' · ' + esc(rm) : ''}`; return ch[s.id] ? `<span class="btn sm ok">✓ ${lb}</span>` : `<span class="btn sm red">${lb}</span>`; };
+      const amRep = reps.some(s => s.id === uid);
+      body = isStaff() ? GS.map(g => { const gs = reps.filter(s => s.group === g); return gs.length ? `<div class="row wrap" style="margin-top:6px"><b style="font-size:13px;width:32px">${GROUPS[g]}</b>${gs.map(chip).join('')}</div>` : ''; }).join('') + (fb ? '<div class="hint">조장·부조장이 정해지지 않아 모든 학생이 각자 보고합니다. (멤버 탭 → 정보에서 지정)</div>' : '')
+        : amRep ? (ch[uid] ? `<div class="done">✓ 우리 객실 보고 완료</div>` : `<button class="btn ok big full" data-act="rollCabin" data-rid="${r.id}">🛏️ 우리 객실 인원 모두 확인</button><div class="hint">같은 방 친구가 방에 있는지 확인한 뒤 누르세요.</div>`)
+        : `<div class="hint" style="margin:0 0 6px">조장·부조장이 객실 인원을 보고합니다.</div><div class="row wrap">${reps.filter(s => s.group === me.group).map(chip).join('')}</div>`;
+    } else if (r.kind === 'group') {
       const gs = GS.filter(g => stu.some(s => s.group === g)); cnt = `${gs.filter(g => ch[g]).length}/${gs.length}조`;
       const rowsHtml = gs.map(g => `<div class="row" style="margin-top:6px"><b style="font-size:13px;width:32px">${GROUPS[g]}</b>${ch[g] ? `<span class="done">✓ 함께 있음</span><span class="meta">${esc(ch[g].name)} · ${fmtTime(tsOf(ch[g]))}</span>` : `<span class="miss" style="margin:0">미보고</span>`}</div>`).join('');
       body = isStaff() ? rowsHtml : (ch[me.group] ? `<div class="done">✓ ${GROUPS[me.group]} 보고 완료 <span class="meta">(${esc(ch[me.group].name)})</span></div>` : `<button class="btn ok big full" data-act="rollGroup" data-rid="${r.id}">👥 우리 조 모두 함께 있어요</button><div class="hint">조원이 모두 옆에 있는지 확인한 뒤, 조에서 한 명만 누르면 됩니다.</div>`);
     } else {
       cnt = `${stu.filter(s => ch[s.id]).length}/${stu.length}명`;
       body = isStaff() ? GS.map(g => { const gs = stu.filter(s => s.group === g); if (!gs.length) return ''; return `<div class="row wrap" style="margin-top:6px"><b style="font-size:13px;width:32px">${GROUPS[g]}</b>${gs.map(s => ch[s.id] ? `<span class="btn sm ok">✓ ${esc(s.name)}${ch[s.id].by ? ' (대리)' : ''}</span>` : (isAdmin() ? `<button class="btn sm red" data-act="rollFor" data-rid="${r.id}" data-uid="${s.id}">${esc(s.name)}</button>` : `<span class="btn sm red">${esc(s.name)}</span>`)).join('')}</div>`; }).join('') + (isAdmin() ? '<div class="hint">빨간 이름을 누르면 대신 체크됩니다.</div>' : '')
-        : (ch[uid] ? `<div class="done">✓ 확인 완료</div>` : `<button class="btn ok big full" data-act="rollMe" data-rid="${r.id}">🛏️ 방에 있어요</button>`);
+        : (ch[uid] ? `<div class="done">✓ 확인 완료</div>` : `<button class="btn ok big full" data-act="rollMe" data-rid="${r.id}">🙋 여기 있어요</button>`);
     }
-    return `<div class="card" style="border-left:4px solid var(--ok)"><div class="row"><b>${r.kind === 'group' ? '👥' : '🛏️'} ${esc(r.title)}</b><span class="sp"></span><b style="color:var(--ok)">${cnt}</b></div><div class="meta">${r.kind === 'group' ? '조별 보고' : '객실 점호'} · ${fmtTime(tsOf(r))} 시작</div><div style="margin-top:10px">${body}</div>${isAdmin() ? `<button class="btn gray sm" style="margin-top:10px" data-act="rollClose" data-rid="${r.id}">마감하기</button>` : ''}</div>`;
+    return `<div class="card" style="border-left:4px solid var(--ok)"><div class="row"><b>${{ cabin: '🛏️', group: '👥' }[r.kind] || '🙋'} ${esc(r.title)}</b><span class="sp"></span><b style="color:var(--ok)">${cnt}</b></div><div class="meta">${{ cabin: '객실 점호 (조장·부조장 보고)', group: '조별 보고' }[r.kind] || '개별 확인'} · ${fmtTime(tsOf(r))} 시작</div><div style="margin-top:10px">${body}</div>${isAdmin() ? `<button class="btn gray sm" style="margin-top:10px" data-act="rollClose" data-rid="${r.id}">마감하기</button>` : ''}</div>`;
   }).join('');
 }
 function pollCards() {
@@ -580,8 +650,10 @@ function renderHome() {
     ${musterCard()}
     <div class="card hero"><h2>${esc(me.name)}님, 세계시민으로 성장하는 여정 ✈️</h2><p>히로시마 가베고등학교 국제교류 및 역사문화 탐방</p><span class="dday">${dd}</span></div>
     ${wxCard()}
+    ${parentCard()}
     ${nx ? `<div class="card next">${nx}</div>` : ''}${tip}
-    ${isAdmin() ? `<div class="card adm"><div class="meta" style="margin-bottom:8px">운영 담당 도구</div><div class="grid2"><button class="btn" data-act="newNotice">📢 공지 쓰기</button><button class="btn red" data-act="newMuster">⏰ 집합 안내</button><button class="btn ok" data-act="newRoll">🙋 인원 보고</button><button class="btn ghost" data-act="newPoll">📊 투표 만들기</button></div><button class="btn sm gray" style="margin-top:10px" data-act="hookSet">✉️ 1:1 채팅 메일 알림 ${S.hook?.url ? '(켜짐)' : '(꺼짐)'}</button></div>` : ''}
+    ${moneyCard()}${surveyCard()}
+    ${isAdmin() ? `<div class="card adm"><div class="meta" style="margin-bottom:8px">운영 담당 도구</div><div class="grid2"><button class="btn" data-act="newNotice">📢 공지 쓰기</button><button class="btn red" data-act="newMuster">⏰ 집합 안내</button><button class="btn ok" data-act="newRoll">🙋 인원 보고</button><button class="btn ghost" data-act="newPoll">📊 투표 만들기</button></div><div class="row wrap" style="margin-top:10px"><button class="btn sm gray" data-act="hookSet">✉️ 1:1 채팅 메일 알림 ${S.hook?.url ? '(켜짐)' : '(꺼짐)'}</button><button class="btn sm gray" data-act="surveySet">📝 설문 링크 ${S.content?.survey?.url ? '(설정됨)' : '(없음)'}</button></div></div>` : ''}
     ${rollCards()}
     <h3 class="sec">공지</h3>${notices || '<div class="empty" style="padding:18px 0">아직 공지가 없습니다.</div>'}
     ${polls ? `<h3 class="sec">투표</h3>${polls}` : ''}
@@ -589,9 +661,54 @@ function renderHome() {
     <div class="grid2">
       <button class="tile" data-act="guide" data-g="check"><i>🎒</i>준비물 체크</button>
       <button class="tile" data-act="guide" data-g="places"><i>📍</i>장소 안내</button>
-      <button class="tile" data-act="guide" data-g="lang"><i>🗣️</i>필수 일본어</button>
+      <button class="tile" data-act="guide" data-g="lang"><i>🗣️</i>필수 표현</button>
       <button class="tile" data-act="guide" data-g="rules"><i>🛡️</i>안전·행동수칙</button>
     </div>`);
+}
+
+/* ---------- 부모님 연락 (학생 본인만, 이 휴대폰에만 저장) ---------- */
+const pKey = p => p.d + ' ' + p.at + ' ' + p.label;
+const pWhen = p => new Date(`${p.d}T${p.at}:00+09:00`);
+function parentsHtml() {
+  const done = ls.get('parents', {}), ps = C('parents');
+  return (isAdmin() ? '<button class="btn sm gray" style="margin-bottom:10px" data-act="edit" data-ed="parents">✏️ 시점 수정</button>' : '') +
+    '<div class="hint" style="margin:0 0 10px">인솔 교사는 학부모님께 따로 연락하지 않아요. 이때마다 직접 부모님께 연락하고 체크하세요. 체크한 내용은 이 휴대폰에만 저장되고 선생님은 보지 않아요.</div>' +
+    ps.map(p => `<label class="ck"><input type="checkbox" data-pk="${esc(pKey(p))}" ${done[pKey(p)] ? 'checked' : ''}><span><b>${esc(p.label)}</b><br><span class="meta">${esc(p.d.slice(5).replace('-', '/'))} ${esc(p.at)}쯤</span></span></label>`).join('') +
+    '<div class="hint">휴대폰 문제로 부모님과 연락이 안 되면 곧바로 선생님께 말하세요.</div>';
+}
+function parentCard() {
+  if (isStaff()) return ''; const done = ls.get('parents', {}), now = Date.now();
+  const due = C('parents').filter(p => { const w = +pWhen(p); return !done[pKey(p)] && w <= now && now - w < 4 * 3600e3; });
+  return due.map(p => `<div class="card parent"><div class="row"><b>📱 부모님께 연락할 때예요</b></div><div style="margin:4px 0 10px">${esc(p.label)}</div><button class="btn full" style="background:#db2777" data-act="pDone" data-pk="${esc(pKey(p))}">연락했어요</button></div>`).join('');
+}
+/* ---------- 용돈 기록 (이 휴대폰에만 저장) ---------- */
+const MCATS = ['간식·음료', '기념품', '기타'];
+const mny = () => ls.get('money', { budget: 25000, items: [] });
+const yen = n => Math.round(n).toLocaleString('ko-KR') + '엔';
+const won = n => '약 ' + Math.round(n * (ls.get('yenRate', CONFIG.yenRate) || 0)).toLocaleString('ko-KR') + '원';
+function moneyCard() {
+  if (isStaff()) return ''; const m = mny(), spent = m.items.reduce((a, b) => a + b.y, 0), left = m.budget - spent, pct = m.budget ? Math.min(100, spent / m.budget * 100) : 0;
+  const today = new Date().toDateString(), td = m.items.filter(i => new Date(i.ts).toDateString() === today).reduce((a, b) => a + b.y, 0);
+  return `<div class="card money"><div class="row"><b>💴 내 용돈</b><span class="sp"></span><span class="meta">예산 ${yen(m.budget)}</span></div><div class="row" style="margin-top:6px;align-items:baseline"><span class="big" style="${left < 0 ? 'color:var(--red)' : ''}">${left < 0 ? '-' : ''}${yen(Math.abs(left))}</span><span class="won">남음 · ${won(Math.abs(left))}</span></div><div class="mbar"><i class="${pct >= 100 ? 'over' : pct >= 80 ? 'low' : ''}" style="width:${pct}%"></i></div><div class="row"><span class="meta">쓴 돈 ${yen(spent)}${td ? ` · 오늘 ${yen(td)}` : ''}</span><span class="sp"></span><button class="btn sm" data-act="money">＋ 기록</button></div></div>`;
+}
+let mCat = MCATS[0];
+function moneySheet() {
+  openSheet('💴 용돈 기록', '', '', () => {
+    const m = mny(), spent = m.items.reduce((a, b) => a + b.y, 0), byCat = c => m.items.filter(i => i.c === c).reduce((a, b) => a + b.y, 0);
+    const keep = ['mY', 'mMemo'].map(id => $('#' + id)?.value);
+    setHtml($('#shB'), `<div class="card" style="background:#f8fafc"><label class="f" style="margin-top:0">쓴 금액 (엔)</label><input class="in" id="mY" inputmode="numeric" placeholder="예) 500"><label class="f">메모 (선택)</label><input class="in" id="mMemo" maxlength="30" placeholder="예) 모미지 만주"><div class="cats">${MCATS.map(c => `<button class="${c === mCat ? 'on' : ''}" data-act="mCat" data-c="${c}">${c}</button>`).join('')}</div><button class="btn big full" style="margin-top:12px" data-act="mAdd">기록하기</button></div>
+      <div class="row"><b>남은 돈 ${yen(m.budget - spent)}</b><span class="sp"></span><span class="meta">${won(m.budget - spent)}</span></div>
+      <div class="kv">${MCATS.map(c => `<span>${c}</span><b>${yen(byCat(c))}</b>`).join('')}</div>
+      <h3 class="sec">내역</h3>${[...m.items].reverse().map((i, k) => `<div class="mrow"><span class="meta">${fmtTime(i.ts)}</span><span>${esc(i.c)}${i.memo ? ' · ' + esc(i.memo) : ''}</span><b>${yen(i.y)}</b><button class="meta" data-act="mDel" data-i="${m.items.length - 1 - k}">✕</button></div>`).join('') || '<div class="empty" style="padding:14px 0">아직 기록이 없어요.</div>'}
+      <h3 class="sec">예산 정하기</h3><div class="row"><input class="in" id="mBudget" inputmode="numeric" value="${m.budget}"><button class="btn sm gray" style="flex:none" data-act="mBudget">저장</button></div>
+      <label class="f">환율 (1엔 = 몇 원)</label><input class="in" id="yenRate" inputmode="decimal" value="${ls.get('yenRate', CONFIG.yenRate)}">
+      <div class="card" style="margin-top:14px">${admBtn('guide', 'money')}${rich(G('money'))}</div><div class="hint">기록은 이 휴대폰에만 저장되고 선생님은 보지 않아요.</div>`);
+    const [y, mm] = keep; if (y) $('#mY').value = y; if (mm) $('#mMemo').value = mm;
+  });
+}
+function surveyCard() {
+  const u = safeUrl(S.content?.survey?.url); if (!u && !isAdmin()) return '';
+  return u ? `<div class="card" style="border-left:4px solid var(--pri2)"><div class="row"><b>📝 ${esc(S.content?.survey?.label || '프로그램 만족도 설문')}</b><span class="sp"></span><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">참여하기</a></div><div class="hint">다음 교류단을 더 좋게 만드는 데 쓰입니다.</div></div>` : '';
 }
 
 /* ---------- 소통 ---------- */
@@ -621,10 +738,10 @@ function renderTalk() {
     if (near || before === 0) list.scrollTop = list.scrollHeight;
     if (msgs.length) markSeen('chat_' + room, Math.max(...msgs.map(tsOf)));
   } else {
-    const fs = [['all', '전체'], ['mine', isStaff() ? '교사 글' : '우리 조'], ['mission', '미션 제출'], ['album', '🖼️ 앨범']];
+    const fs = [['all', '전체'], ['mine', isStaff() ? '교사 글' : '우리 조'], ['mission', '미션·퀘스트'], ['album', '🖼️ 앨범']];
     setHtml($('#feedChips'), fs.map(([k, v]) => `<button class="chip ${feedFilter === k ? 'on' : ''}" data-act="ff" data-f="${k}">${v}</button>`).join(''));
     const all = sortedPosts(), album = feedFilter === 'album';
-    const ps = album ? [] : all.filter(p => feedFilter === 'all' || (feedFilter === 'mine' ? p.group === me.group : mNo(p.tag) > 0));
+    const ps = album ? [] : all.filter(p => feedFilter === 'all' || (feedFilter === 'mine' ? p.group === me.group : isTask(p.tag)));
     reconcile($('#feedList'), ps, p => p.id, p => postCard(p)); setHtml($('#albumBox'), album ? albumHtml() : '');
     $('#feedEmpty').style.display = album || ps.length ? 'none' : '';
     if (all.length) markSeen('feed', Math.max(...all.map(tsOf)));
@@ -663,17 +780,27 @@ function renderMission() {
     return `<div class="card mcard"><h4>${esc(m.icon || '🎯')} 미션 ${i + 1}. ${esc(m.title)} ${m.when ? `<span class="gtag">${esc(m.when)}</span>` : ''}</h4><p>${esc(m.desc)}</p>
       <div class="gst">${GS.map(g => `<span class="${subs.some(p => p.group === g) ? 'y' : ''}">${GROUPS[g]} ${subs.some(p => p.group === g) ? '✓' : '·'}</span>`).join('')}</div>
       <div class="row"><button class="btn" data-act="compose" data-tag="${esc(m.id)}">제출하기</button>${subs.length ? `<button class="btn ghost" data-act="subs" data-m="${esc(m.id)}">제출물 보기 ${subs.length}</button>` : ''}</div></div>`;
-  }).join('') + bingoHtml() + voteHtml());
+  }).join('') + questHtml(ps) + bingoHtml() + voteHtml());
+}
+function questHtml(ps) {
+  const qs = quests(); if (!qs.length && !isAdmin()) return '';
+  return `<div class="row"><h3 class="sec">현장 퀘스트 🔎</h3><span class="sp"></span>${isAdmin() ? '<button class="btn sm gray" data-act="editQuests">퀘스트 수정</button>' : ''}</div><div class="hint" style="margin:-4px 2px 12px">방문지에서 찾아보고 사진이나 글로 인증하세요. 조에서 한 명만 올리면 됩니다.</div>` + qs.map(q => {
+    const subs = ps.filter(p => p.tag === q.id);
+    return `<div class="card qcard"><h4>${esc(q.title)} <span class="gtag">${esc(q.day)} · ${esc(q.place)}</span></h4><p>${esc(q.desc)}</p>${isStaff() && q.staff ? `<div class="snote">📘 교사용 메모 (학생에게는 보이지 않음)\n${esc(q.staff)}</div>` : ''}
+      <div class="gst">${GS.map(g => `<span class="${subs.some(p => p.group === g) ? 'y' : ''}">${GROUPS[g]} ${subs.some(p => p.group === g) ? '✓' : '·'}</span>`).join('')}</div>
+      <div class="row"><button class="btn" style="background:#7c3aed" data-act="compose" data-tag="${esc(q.id)}">인증하기</button>${subs.length ? `<button class="btn ghost" data-act="subs" data-m="${esc(q.id)}">인증 보기 ${subs.length}</button>` : ''}</div></div>`;
+  }).join('');
 }
 
 /* ---------- 멤버 · 내 정보 ---------- */
 function renderMembers() {
   const us = entries(S.users).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
   const inf = S.info?.[uid] || {}, mates = us.filter(u => u.group === me.group && !staffOf(u) && u.id !== uid).map(u => u.name);
-  const myCard = isStaff() ? '' : `<div class="card" style="border-left:4px solid var(--pri2)"><b>🪪 내 정보</b><div class="kv"><span>방 번호</span><b>${esc(inf.room || '미정')}</b><span>룸메이트</span><b>${esc(inf.mate || '미정')}</b><span>버스 좌석</span><b>${esc(inf.seat || '미정')}</b><span>우리 조</span><b>${GROUPS[me.group]}${mates.length ? ' · ' + esc(mates.join(', ')) : ''}</b></div>${inf.memo ? `<div class="hint">${esc(inf.memo)}</div>` : ''}</div>`;
+  const lead = r => us.filter(u => u.group === me.group && rankOf(u.id) === r).map(u => u.name).join(', ');
+  const myCard = isStaff() ? '' : `<div class="card" style="border-left:4px solid var(--pri2)"><b>🪪 내 정보</b>${rankOf(uid) ? `<span class="rk">${rankOf(uid)}</span>` : ''}<div class="kv"><span>객실</span><b>${esc(inf.room || '미정')}</b><span>룸메이트</span><b>${esc(inf.mate || '미정')}</b><span>우리 조</span><b>${GROUPS[me.group]}${mates.length ? ' · ' + esc(mates.join(', ')) : ''}</b><span>조장</span><b>${esc(lead('조장') || '미정')}</b><span>부조장</span><b>${esc(lead('부조장') || '미정')}</b><span>담당 교사</span><b>${esc(inf.tch || '미정')}</b><span>버스 좌석</span><b>${esc(inf.seat || '미정')}</b></div>${inf.memo ? `<div class="hint">${esc(inf.memo)}</div>` : ''}<div class="hint">객실 호수는 바뀔 수 있어요. 바뀌면 선생님이 다시 입력합니다.</div></div>`;
   const btn = u => (u.id === uid ? '' : isStaff() ? (!staffOf(u) ? `<button class="btn sm ghost" data-act="dm" data-uid="${u.id}">💬</button>${isAdmin() ? `<button class="btn sm gray" data-act="editInfo" data-uid="${u.id}">정보</button>` : ''}` : '') : (staffOf(u) ? `<button class="btn sm ghost" data-act="dm" data-uid="${uid}">💬 채팅</button>` : ''));
-  const sub = u => { const i = S.info?.[u.id]; return isStaff() && i && (i.room || i.seat) ? `<div class="meta">${i.room ? '방 ' + esc(i.room) : ''}${i.room && i.seat ? ' · ' : ''}${i.seat ? '좌석 ' + esc(i.seat) : ''}</div>` : ''; };
-  const sec = (title, list) => (list.length ? `<h3 class="sec">${title} <span class="meta">${list.length}명</span></h3><div class="card" style="padding:4px 14px">${list.map(u => `<div class="mem">${av(u.name, u.group)}<div><b>${esc(u.name)}</b>${u.id === uid ? '<span class="gtag">나</span>' : ''}${u.role === 'admin' ? '<span class="mtag">운영 담당</span>' : ''}${sub(u)}</div><span class="sp"></span>${btn(u)}</div>`).join('')}</div>` : '');
+  const sub = u => { const i = S.info?.[u.id]; if (!isStaff() || !i) return ''; const t = [i.room && '객실 ' + i.room, i.seat && '좌석 ' + i.seat, i.tch && '담당 ' + i.tch].filter(Boolean).join(' · '); return t ? `<div class="meta">${esc(t)}</div>` : ''; };
+  const sec = (title, list) => (list.length ? `<h3 class="sec">${title} <span class="meta">${list.length}명</span></h3><div class="card" style="padding:4px 14px">${list.map(u => `<div class="mem">${av(u.name, u.group)}<div><b>${esc(u.name)}</b>${u.id === uid ? '<span class="gtag">나</span>' : ''}${u.role === 'admin' ? '<span class="mtag">운영 담당</span>' : ''}${rankOf(u.id) ? `<span class="rk">${rankOf(u.id)}</span>` : ''}${sub(u)}</div><span class="sp"></span>${btn(u)}</div>`).join('')}</div>` : '');
   const ts = us.filter(staffOf), st = us.filter(u => !staffOf(u));
   setHtml($('#v-members'), myCard + `<div class="card"><b>가입한 멤버 ${us.length}명</b><div class="meta">학생 ${st.length}명 · 인솔 교사 ${ts.length}명</div></div>` + sec('인솔 교사', ts) + GS.map(g => sec(GROUPS[g], st.filter(u => u.group === g))).join('') + (isStaff() ? '' : '<div class="hint">선생님 옆의 채팅 버튼을 누르면 인솔 교사 모두가 함께 보는 1:1 방이 열립니다.</div>'));
 }
@@ -682,7 +809,7 @@ function renderMembers() {
 function renderGuide() {
   const SC = C('sched'); if (day >= SC.length) day = 0; const now = new Date(), dd = SC[day], fl = flatSched().filter(x => !x.sub), cur = [...fl].reverse().find(x => x.when <= now && now - x.when < 864e5);
   setHtml($('#v-guide'), `<div class="chips" style="padding:0 0 10px">${SC.map((s, i) => `<button class="chip ${i === day ? 'on' : ''}" data-act="day" data-d="${i}">${esc(s.tab)}</button>`).join('')}</div>
-    <div class="card"><span class="mtag" style="margin:0">${esc(dd.badge)}</span><h3 style="margin:6px 0 14px;font-size:17px">${esc(dd.title)}</h3>
+    <div class="card"><span class="mtag" style="margin:0">${esc(dd.badge)}</span><h3 style="margin:6px 0 ${dd.meal ? 4 : 14}px;font-size:17px">${esc(dd.title)}</h3>${dd.meal ? `<div class="meta" style="margin-bottom:14px">🍱 ${esc(dd.meal)}</div>` : ''}
     ${arr(dd.items).map(it => { const w = new Date(`${dd.d}T${it.at}:00+09:00`); return `<div class="tl ${cur && +cur.when === +w ? 'cur' : ''}"><div class="tt">${esc(it.t)}</div><div class="ti">${esc(it.ti)}</div>${it.su ? `<div class="su">${esc(it.su)}</div>` : ''}${arr(it.list).length ? `<ul>${arr(it.list).map(l => `<li><b>${esc(l[0])}</b><span>${esc(l[1])}</span></li>`).join('')}</ul>` : ''}</div>`; }).join('')}
     ${isAdmin() ? `<div class="row" style="margin-top:4px"><button class="btn sm gray" data-act="editSched">일정 수정</button><button class="btn sm gray" data-act="editDay">날짜 정보·유의사항 수정</button></div>` : ''}</div>
     ${dd.tip ? `<div class="card tipbox"><b style="font-size:13.5px">💡 이날의 유의사항</b><div style="margin-top:6px">${rich(dd.tip)}</div></div>` : ''}
@@ -690,9 +817,14 @@ function renderGuide() {
     <div class="card gl" style="padding:4px 14px">
       <button data-act="guide" data-g="places"><i>📍</i>장소 안내 (주소·지도)</button>
       <button data-act="guide" data-g="check"><i>🎒</i>준비물 체크리스트</button>
+      <button data-act="guide" data-g="info"><i>🌡️</i>기본 정보 (날씨·전압·시차)</button>
+      <button data-act="guide" data-g="airport"><i>🧳</i>공항·수하물·면세</button>
+      ${isStaff() ? '' : '<button data-act="guide" data-g="parents"><i>📱</i>부모님 연락 체크</button>'}${isAdmin() ? '<button data-act="guide" data-g="parents"><i>📱</i>부모님 연락 시점 (학생용)</button>' : ''}
+      <button data-act="money"><i>💴</i>용돈 기록</button>
+      <button data-act="guide" data-g="disaster"><i>🌏</i>지진·화재가 나면</button>
       <button data-act="guide" data-g="rules"><i>🛡️</i>안전 및 행동수칙</button>
       <button data-act="guide" data-g="manner"><i>🍱</i>문화·식사 예절</button>
-      <button data-act="guide" data-g="lang"><i>🗣️</i>필수 일본어 (발음 듣기·크게 보여주기)</button>
+      <button data-act="guide" data-g="lang"><i>🗣️</i>필수 표현 (일본어·영어)</button>
       <button data-act="guide" data-g="spots"><i>🗺️</i>탐방지 사전 정보</button>
       <button data-act="guide" data-g="yen"><i>💴</i>엔화 계산기</button>
       <button data-act="guide" data-g="install"><i>📲</i>홈 화면에 앱 설치하기</button>
@@ -743,12 +875,13 @@ function notifyMail(text) {   // 학생의 1:1 채팅을 운영 담당 메일로
 /* ---------- 글쓰기 / 미션 제출 ---------- */
 let composing = null;
 function openComposer(tag) {
-  const m = missions().find(x => x.id === tag);
+  const q = qOf(tag), m = missions().find(x => x.id === tag) || (q && { desc: `${q.place} · ${q.desc}`, ph: '찾은 것, 알게 된 것을 적어 주세요.' });
   composing = { tag, imgs: [], video: null, busy: false };
-  openSheet(m ? `${m.icon || '🎯'} 미션 ${mNo(tag)} 제출` : '글쓰기', `
+  openSheet(q ? `🔎 ${q.title}` : m ? `${m.icon || '🎯'} 미션 ${mNo(tag)} 제출` : '글쓰기', `
     ${m ? `<div class="warnbox" style="margin-top:0">${esc(m.desc)}</div>` : ''}
     <label class="f">내용</label><textarea class="in" id="cTxt" rows="${m && lines(m.ph).length > 2 ? 7 : 4}" maxlength="2000" placeholder="${esc(m ? m.ph : '지금 이 순간을 친구들과 나눠 보세요!')}"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="pickImg">📷 사진 (최대 5장)</button><button class="btn ghost" data-act="pickVid">🎬 영상</button></div>
+    <div class="hint">📷 일본 학생 얼굴이 나온 사진은 SNS에 올리지 않아요. 앱 안에서만 함께 봐요.</div>
     <div class="pv" id="cPv"></div><div id="cMsg"></div>
     <label class="f">영상 링크로 제출 (선택)</label><input class="in" id="cLink" inputmode="url" placeholder="https://… (드라이브·유튜브 공유 링크)">
     <div class="prog" id="cProg" hidden><i></i></div><div class="hint" id="cStat"></div>
@@ -772,7 +905,7 @@ async function submitPost() {
     if (c.video) { stat.textContent = `영상 올리는 중 (${++k}/${n}) · 화면을 켜 두세요`; bar(0); const r = await upload(c.video, 'video', bar); media.push({ t: 'v', u: r.u, fmt: r.fmt || '' }); }
     stat.textContent = '저장 중…';
     await B.push('posts', { uid, name: me.name, group: me.group, text, tag: c.tag, media, link, ts: B.now() });
-    closeSheet(); toast(c.tag === 'feed' ? '올렸습니다!' : '미션이 제출되었습니다 🎉');
+    closeSheet(); toast(c.tag === 'feed' ? '올렸습니다!' : '제출되었습니다 🎉');
   } catch (e) { console.error(e); stat.textContent = ''; prog.hidden = true; go.disabled = false; c.busy = false; toast(e.message || '실패했습니다. 다시 시도해 주세요.'); }
 }
 async function onPickVid(file) {
@@ -823,8 +956,8 @@ const EDITORS = {
   },
   day() {
     const SC = clone(C('sched')), dd = SC[day];
-    editList(`${dd.tab} 날짜 정보`, [{ tab: dd.tab, badge: dd.badge, title: dd.title, tip: dd.tip || '' }],
-      [{ k: 'tab', label: '탭 이름' }, { k: 'badge', label: '꼬리표' }, { k: 'title', label: '이날의 제목' }, { k: 'tip', label: '유의사항 (한 줄에 하나, "- 이름: 설명")', ta: 1, rows: 8 }],
+    editList(`${dd.tab} 날짜 정보`, [{ tab: dd.tab, badge: dd.badge, title: dd.title, meal: dd.meal || '', tip: dd.tip || '' }],
+      [{ k: 'tab', label: '탭 이름' }, { k: 'badge', label: '꼬리표' }, { k: 'title', label: '이날의 제목' }, { k: 'meal', label: '식사 (선택)', ph: '예) 조식 호텔식 · 중식 현지식 · 석식 현지식' }, { k: 'tip', label: '유의사항 (한 줄에 하나, "- 이름: 설명")', ta: 1, rows: 8 }],
       ([v]) => { Object.assign(dd, v); saveC('sched', SC); }, { fixed: true });
   },
   missions() {
@@ -840,11 +973,21 @@ const EDITORS = {
     editList('비상 연락망 수정', C('sos'), [{ k: 'label', label: '이름' }, { k: 'sub', label: '설명' }, { k: 'tel', label: '전화번호 (국가번호 포함)', ph: '+81-…' }],
       items => { if (items.some(p => !p.label || !p.tel)) return toast('이름과 전화번호를 모두 적어 주세요.'); saveC('sos', items); }, { mk: () => ({ label: '', sub: '', tel: '' }), reset: 'sos', note: '공개 주소의 앱이라 개인 휴대폰 번호는 넣지 않는 것을 권합니다.' });
   },
+  quests() {
+    editList('현장 퀘스트 수정', quests(), [{ k: 'day', label: '날짜', ph: '예) 2일차' }, { k: 'place', label: '장소' }, { k: 'title', label: '퀘스트 제목' }, { k: 'desc', label: '학생에게 보이는 설명', ta: 1, rows: 4 }, { k: 'staff', label: '교사용 메모 (학생에게 안 보임)', ta: 1, rows: 4 }],
+      items => { if (items.some(q => !q.title)) return toast('제목이 빈 퀘스트가 있습니다.'); saveC('quests', items); },
+      { mk: () => ({ id: 'q' + Date.now().toString(36), day: '', place: '', title: '', desc: '', staff: '' }), reset: 'quests', note: '퀘스트를 삭제하면 그 퀘스트의 인증물이 현황에서 빠집니다.' });
+  },
+  parents() {
+    editList('부모님 연락 시점 수정', C('parents'), [{ k: 'label', label: '시점 이름', ph: '예) 1일차 · 인천공항 이륙 전' }, { k: 'd', label: '날짜', ph: '2026-12-21' }, { k: 'at', label: '알림 시각 (홈 화면에 알림 카드가 뜨는 시각)', ph: 'HH:MM' }],
+      items => { for (const it of items) { if (!it.label) return toast('이름이 빈 항목이 있습니다.'); if (!/^\d{4}-\d{2}-\d{2}$/.test(it.d) || !HHMM.test(it.at)) return toast(`"${it.label}"의 날짜(YYYY-MM-DD)와 시각(HH:MM)을 확인해 주세요.`); } saveC('parents', items.sort((a, b) => (a.d + a.at).localeCompare(b.d + b.at))); },
+      { mk: () => ({ d: '2026-12-21', at: '12:00', label: '' }), reset: 'parents', note: '학생이 체크한 내용은 각자 휴대폰에만 저장되고, 선생님은 볼 수 없습니다.' });
+  },
   bingo() {
     editText('빙고 주제 수정', C('bingo'), t => { const l = lines(t); if (l.length !== 9) return toast(`주제는 정확히 9줄이어야 합니다. (지금 ${l.length}줄)`); saveC('bingo', l.join('\n')); }, '한 줄에 주제 하나씩, 9줄을 적습니다. 왼쪽 위부터 오른쪽으로 채워집니다. 진행 중에 바꾸면 이미 올린 사진과 주제가 어긋납니다.', 'bingo');
   },
   guide(k) {
-    const T = { check: ['준비물 수정', '한 줄에 준비물 하나씩 적습니다.'], rules: ['안전·행동수칙 수정', '한 줄에 하나씩. "- 이름: 설명" 형식이면 이름이 굵게 보입니다. "# 제목"은 소제목입니다.'], manner: ['문화·식사 예절 수정', '"# 제목"은 소제목, "- 내용"은 항목입니다.'], spots: ['탐방지 정보 수정', '한 줄에 하나씩. "- 이름: 설명" 형식이면 이름이 굵게 보입니다.'] }[k];
+    const T = { check: ['준비물 수정', '한 줄에 준비물 하나씩 적습니다.'], rules: ['안전·행동수칙 수정', '한 줄에 하나씩. "- 이름: 설명" 형식이면 이름이 굵게 보입니다. "# 제목"은 소제목입니다.'], manner: ['문화·식사 예절 수정', '"# 제목"은 소제목, "- 내용"은 항목입니다.'], spots: ['탐방지 정보 수정', '한 줄에 하나씩. "- 이름: 설명" 형식이면 이름이 굵게 보입니다.'], info: ['기본 정보 수정', '"# 제목"은 소제목, "- 이름: 설명"은 항목입니다.'], airport: ['공항·수하물·면세 수정', '"# 제목"은 소제목, "- 이름: 설명"은 항목입니다.'], disaster: ['지진·화재 대처 수정', '"# 제목"은 소제목, "- 이름: 설명"은 항목입니다.'], money: ['권장 용돈 안내 수정', '"# 제목"은 소제목, "- 이름: 설명"은 항목입니다.'] }[k];
     editText(T[0], G(k), t => { if (!t.trim()) return toast('내용이 비어 있습니다.'); saveC('guide/' + k, t.trim()); }, T[1], 'guide/' + k);
   }
 };
@@ -854,17 +997,21 @@ const admBtn = (ed, arg = '') => (isAdmin() ? `<button class="btn sm gray" style
 function openGuide(g) {
   if (g === 'check') { const ck = ls.get('check2', {}); return openSheet('🎒 준비물 체크리스트', admBtn('guide', 'check') + lines(G('check')).map((t, i) => `<label class="ck"><input type="checkbox" data-ck="${esc(t)}" ${ck[t] ? 'checked' : ''}><span ${i === 0 ? 'style="color:var(--red);font-weight:700"' : ''}>${esc(t)}</span></label>`).join('') + '<div class="hint">체크한 내용은 이 휴대폰에 저장됩니다.</div>'); }
   if (g === 'rules') return openSheet('🛡️ 안전 및 행동수칙', admBtn('guide', 'rules') + rich(G('rules')));
-  if (g === 'manner') return openSheet('🍱 문화 및 식사 예절', admBtn('guide', 'manner') + rich(G('manner')));
+  if (g === 'manner') return openSheet('🍱 교류·문화·식사 예절', admBtn('guide', 'manner') + rich(G('manner')));
+  if (g === 'info') return openSheet('🌡️ 기본 정보', admBtn('guide', 'info') + rich(G('info')));
+  if (g === 'airport') return openSheet('🧳 공항·수하물·면세', admBtn('guide', 'airport') + rich(G('airport')));
+  if (g === 'disaster') return openSheet('🌏 지진·화재가 나면', admBtn('guide', 'disaster') + rich(G('disaster')) + '<div class="hint">위험한 상황에서는 일본 119(구급·화재), 110(경찰)에 신고하고 선생님께 알립니다.</div>');
+  if (g === 'parents') return openSheet('📱 부모님 연락 체크', '', '', () => setHtml($('#shB'), parentsHtml()));
   if (g === 'spots') return openSheet('🗺️ 탐방지 사전 정보', admBtn('guide', 'spots') + rich(G('spots')) + '<a class="linkbox" style="margin-top:12px" href="https://dive-hiroshima.com/kr/" target="_blank" rel="noopener">🔗 히로시마 공식 관광 사이트에서 더 알아보기</a>');
   if (g === 'places') return openSheet('📍 장소 안내', admBtn('places') + '<div class="hint" style="margin:0 0 10px">일본어 이름·주소를 누르면 복사됩니다. 현지 분께 화면을 보여 드려도 됩니다. 지도는 인터넷이 될 때만 열립니다.</div>' + C('places').map(p => `<div class="card" style="padding:12px"><b>${esc(p.name)}</b>${p.jp ? `<button class="cp" style="display:block;text-align:left;color:var(--pri);font-weight:600;margin-top:4px;white-space:pre-wrap" data-act="copy" data-t="${esc(p.jp)}">${esc(p.jp)}</button>` : ''}${p.note ? `<div class="hint">${esc(p.note)}</div>` : ''}<div class="row" style="margin-top:8px"><a class="btn sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.q || p.jp || p.name)}" target="_blank" rel="noopener">🗺️ 지도 열기</a>${p.jp ? `<button class="btn sm ghost" data-act="show" data-jp="${esc(p.jp)}" data-ko="${esc(p.name)}">🔍 크게 보기</button>` : ''}</div></div>`).join(''));
-  if (g === 'lang') return openSheet('🗣️ 필수 일본어', '<div class="hint" style="margin:0 0 10px">🔊 발음 듣기 · 🔍 상대에게 크게 보여주기</div>' + PHRASES.map(([h, ps]) => `<h3 class="sec">${h}</h3>` + ps.map(([ko, jp, rd]) => `<div class="ph"><div class="b"><b>${ko}</b><span>${rd} · ${jp}</span></div><button class="ibtn" data-act="say" data-jp="${esc(jp)}">🔊</button><button class="ibtn" data-act="show" data-jp="${esc(jp)}" data-ko="${esc(ko)}">🔍</button></div>`).join('')).join(''));
+  if (g === 'lang') return openSheet('🗣️ 필수 표현', '<div class="hint" style="margin:0 0 10px">🔊 발음 듣기 · 🔍 상대에게 크게 보여주기. 가베고와의 교류 언어는 영어예요.</div><h3 class="sec" style="color:var(--pri)">🇬🇧 영어로 말하기 (교류)</h3>' + EN_PHRASES.map(([h, ps]) => `<h3 class="sec">${h}</h3>` + ps.map(([ko, en]) => `<div class="ph en"><div class="b"><b>${esc(en)}</b><span>${esc(ko)}</span></div><button class="ibtn" data-act="sayEn" data-t="${esc(en)}">🔊</button><button class="ibtn" data-act="show" data-jp="${esc(en)}" data-ko="${esc(ko)}">🔍</button></div>`).join('')).join('') + '<h3 class="sec" style="color:var(--red);margin-top:24px">🇯🇵 일본어로 말하기</h3>' + PHRASES.map(([h, ps]) => `<h3 class="sec">${h}</h3>` + ps.map(([ko, jp, rd]) => `<div class="ph"><div class="b"><b>${ko}</b><span>${rd} · ${jp}</span></div><button class="ibtn" data-act="say" data-jp="${esc(jp)}">🔊</button><button class="ibtn" data-act="show" data-jp="${esc(jp)}" data-ko="${esc(ko)}">🔍</button></div>`).join('')).join(''));
   if (g === 'yen') { const r = ls.get('yenRate', CONFIG.yenRate); return openSheet('💴 엔화 계산기', `<label class="f">금액 (엔)</label><input class="in" id="yenIn" inputmode="numeric" placeholder="예: 1200"><div class="card" style="margin-top:12px;text-align:center;font-size:22px;font-weight:700" id="yenOut">0원</div><label class="f">환율 (1엔 = 몇 원)</label><input class="in" id="yenRate" inputmode="decimal" value="${r}"><div class="hint">환율은 대략값입니다. 직접 수정할 수 있습니다.</div>`); }
   if (g === 'install') return openSheet('📲 홈 화면에 앱 설치하기', `<ul class="pl"><li><b>아이폰 (사파리):</b> 아래쪽 공유 버튼(□↑) → "홈 화면에 추가"</li><li><b>갤럭시 (크롬):</b> 오른쪽 위 ⋮ → "홈 화면에 추가" 또는 "앱 설치"</li></ul><div class="hint">설치한 뒤에는 홈 화면의 아이콘으로 들어오세요. 아이폰은 설치 후 처음 열 때 이름을 한 번 더 입력해야 합니다.</div>`);
 }
 function openSos() {
   openSheet('🚨 비상 연락망', admBtn('sos') + (isStaff() ? '' : `<button class="btn big full" data-act="dm" data-uid="${uid}">💬 선생님께 채팅하기</button><div class="hint" style="margin-bottom:10px">인솔 교사 모두가 함께 봅니다. 답이 없고 급하면 카톡 보이스톡으로 바로 전화하세요.</div>`) +
     C('sos').map(c => `<div class="ct"><div class="b"><b>${esc(c.label)}</b><span>${esc(c.sub || '')}</span><button class="cp" style="display:block" data-act="copy" data-t="${esc(c.tel)}">${esc(c.tel)} 📋</button></div><a class="btn sm" href="tel:${esc(String(c.tel).replace(/[^+\d]/g, ''))}">📞 전화</a></div>`).join('') +
-    `<div class="hint">번호를 누르면 복사됩니다. 전화 버튼은 로밍 중인 휴대폰에서만 걸리고, 데이터 전용 유심(eSIM)이나 와이파이만 쓰는 경우에는 걸리지 않습니다. 그럴 때는 선생님께 채팅이나 보이스톡을 하세요.</div>`);
+    `<button class="btn ghost full" style="margin-top:4px" data-act="guide" data-g="disaster">🌏 지진·화재가 나면 이렇게</button><div class="hint">번호를 누르면 복사됩니다. 전화 버튼은 로밍 중인 휴대폰에서만 걸리고, 데이터 전용 유심(eSIM)이나 와이파이만 쓰는 경우에는 걸리지 않습니다. 그럴 때는 선생님께 채팅이나 보이스톡을 하세요.</div>`);
 }
 function openBell() {
   const its = bellItems(), last = seen('bell');
@@ -943,15 +1090,18 @@ const A = {
   async delPost(el) { if (armed(el)) await B.remove('posts/' + el.dataset.pid).then(() => { closeSheet(); toast('삭제했습니다.'); }).catch(() => toast('삭제 실패')); },
   view(el) { const p = S.posts[el.dataset.pid], m = arr(p?.media)[+el.dataset.i]; if (!m) return; openViewer(m.t === 'v' ? `<video src="${esc(vidUrl(m))}" controls autoplay playsinline></video>` + saveBar(m.u) : `<img src="${esc(full(m.u))}" alt="">` + saveBar(m.u)); },
   viewImg(el) { openViewer(`<img src="${esc(full(el.dataset.u))}" alt="">` + saveBar(el.dataset.u)); },
-  subs(el) { const id = el.dataset.m; openSheet(`🎯 미션 ${mNo(id)} 제출물`, '', '', () => setHtml($('#shB'), sortedPosts().filter(p => p.tag === id).map(p => postCard(p)).join('') || '<div class="empty">아직 제출물이 없습니다.</div>')); },
+  subs(el) { const id = el.dataset.m; openSheet(`${tagLabel(id)} 제출물`, '', '', () => setHtml($('#shB'), sortedPosts().filter(p => p.tag === id).map(p => postCard(p)).join('') || '<div class="empty">아직 제출물이 없습니다.</div>')); },
   async ack(el) { await B.set(`acks/${el.dataset.id}/${uid}`, { name: me.name, ts: B.now() }).catch(() => toast('연결을 확인해 주세요.')); },
   /* 인원 보고 */
   async rollMe(el) { await B.set(`rollChecks/${el.dataset.rid}/${uid}`, { name: me.name, group: me.group, ts: B.now() }).then(() => toast('확인되었습니다.')).catch(() => toast('연결을 확인해 주세요.')); },
   async rollGroup(el) { if (!armed(el, '조원이 모두 있나요? 한 번 더 누르면 보고')) return; await B.set(`rollChecks/${el.dataset.rid}/${me.group}`, { name: me.name, uid, ts: B.now() }).then(() => toast(`${GROUPS[me.group]} 보고 완료`)).catch(() => toast('연결을 확인해 주세요.')); },
   async rollFor(el) { const u = S.users[el.dataset.uid]; await B.set(`rollChecks/${el.dataset.rid}/${el.dataset.uid}`, { name: u?.name || '', group: u?.group || '', ts: B.now(), by: uid }).catch(() => toast('실패')); },
   async rollClose(el) { if (armed(el)) await B.set(`roll/${el.dataset.rid}/open`, false).catch(() => toast('실패')); },
-  newRoll() { const d = new Date(); openSheet('🙋 인원 보고 시작', `<label class="f">종류</label><select class="in" id="rKind"><option value="room">객실 점호 — 각자 "방에 있어요"</option><option value="group">조별 보고 — 조에서 한 명이 "모두 함께 있어요"</option></select><label class="f">제목</label><input class="in" id="rTitle" maxlength="30" value="${pad(d.getHours())}:${pad(d.getMinutes())} 인원 보고"><div class="hint">학생 홈 화면에 보고 버튼이 나타납니다.</div><button class="btn ok big full" style="margin-top:12px" data-act="sendRoll">시작</button>`); },
-  async sendRoll() { const title = $('#rTitle').value.trim() || '인원 보고'; const kind = $('#rKind').value; await B.push('roll', { title, kind, open: true, uid, ts: B.now() }).then(() => shareSheet('인원 보고를 시작했습니다', `🙋 인원 보고: ${title}\n${kind === 'group' ? '조에서 한 명이 앱 홈 화면의 "우리 조 모두 함께 있어요"를 눌러 주세요.' : '각자 앱 홈 화면의 "방에 있어요"를 눌러 주세요.'}`)).catch(e => toast('실패: ' + e.message)); },
+  newRoll() { openSheet('🙋 인원 보고 시작', `<label class="f">종류</label><select class="in" id="rKind"><option value="cabin|아침 점호">아침 점호 — 조장·부조장이 객실 보고</option><option value="cabin|저녁 점호">저녁 점호 — 조장·부조장이 객실 보고</option><option value="group|자유시간 조별 보고">조별 보고 — 조에서 한 명이 "모두 함께 있어요"</option><option value="room|인원 확인">개별 확인 — 각자 "여기 있어요"</option></select><label class="f">제목 (비우면 종류 이름)</label><input class="in" id="rTitle" maxlength="30" placeholder="예) 버스 출발 전 확인"><div class="hint">학생 홈 화면에 보고 버튼이 나타납니다.</div><button class="btn ok big full" style="margin-top:12px" data-act="sendRoll">시작</button>`); },
+  async sendRoll() { const [kind, nm] = $('#rKind').value.split('|'), d = new Date(), title = $('#rTitle').value.trim() || `${pad(d.getHours())}:${pad(d.getMinutes())} ${nm}`;
+    const how = { cabin: '조장·부조장은 앱 홈 화면의 "우리 객실 인원 모두 확인"을 눌러 주세요.', group: '조에서 한 명이 앱 홈 화면의 "우리 조 모두 함께 있어요"를 눌러 주세요.', room: '각자 앱 홈 화면의 "여기 있어요"를 눌러 주세요.' }[kind];
+    await B.push('roll', { title, kind, open: true, uid, ts: B.now() }).then(() => shareSheet('인원 보고를 시작했습니다', `🙋 ${title}\n${how}`)).catch(e => toast('실패: ' + e.message)); },
+  async rollCabin(el) { if (!armed(el, '같은 방 친구 확인했나요? 한 번 더 누르면 보고')) return; await B.set(`rollChecks/${el.dataset.rid}/${uid}`, { name: me.name, group: me.group, rank: rankOf(uid), ts: B.now() }).then(() => toast('객실 보고 완료')).catch(() => toast('연결을 확인해 주세요.')); },
   /* 공지 */
   async delNotice(el) { if (armed(el)) await B.remove('notices/' + el.dataset.id).catch(() => toast('삭제 실패')); },
   newNotice() { openSheet('📢 공지 쓰기', `<textarea class="in" id="nTxt" rows="5" maxlength="500" placeholder="예) 내일 조식은 7시, 로비 집합은 7시 50분입니다."></textarea><div class="hint">공지는 모든 학생의 홈 화면에 뜨고, 누가 확인했는지 볼 수 있습니다.</div><button class="btn big full" style="margin-top:12px" data-act="sendNotice">공지 올리기</button>`); },
@@ -960,6 +1110,16 @@ const A = {
   newMuster() { const d = new Date(Date.now() + 30 * 60e3); openSheet('⏰ 집합 안내', `<label class="f">집합 시각 (오늘)</label><input class="in" id="muT" type="time" value="${pad(d.getHours())}:${pad(Math.floor(d.getMinutes() / 5) * 5)}"><label class="f">장소</label><input class="in" id="muP" maxlength="30" placeholder="예) 버스 앞, 호텔 로비"><label class="f">메모 (선택)</label><input class="in" id="muM" maxlength="60" placeholder="예) 여권 지참"><div class="hint">모든 학생의 홈 맨 위에 남은 시간과 함께 표시되고, 시각이 20분 지나면 자동으로 사라집니다.</div><button class="btn big full" style="margin-top:12px" data-act="sendMuster">안내 올리기</button>`); },
   async sendMuster() { const time = $('#muT').value, place = $('#muP').value.trim(); if (!HHMM.test(time) || !place) return toast('시각과 장소를 입력해 주세요.'); const at = new Date(`${jstToday()}T${time}:00+09:00`).getTime(); if (at < Date.now() - 60e3) return toast('이미 지난 시각입니다.'); const memo = $('#muM').value.trim(); await B.set('muster', { at, time, place, memo, uid, ts: B.now() }).then(() => shareSheet('집합 안내를 올렸습니다', `⏰ 집합 안내\n${time} · ${place}${memo ? '\n' + memo : ''}`)).catch(e => toast('실패: ' + e.message)); },
   async musterOff(el) { if (armed(el)) await B.remove('muster').catch(() => toast('실패')); },
+  /* 부모님 연락 · 용돈 · 설문 */
+  pDone(el) { const d = ls.get('parents', {}); d[el.dataset.pk] = Date.now(); ls.set('parents', d); toast('잘했어요! 체크했습니다.'); render(); },
+  money() { moneySheet(); },
+  mCat(el) { mCat = el.dataset.c; sheetLive && sheetLive(); },
+  mAdd() { const y = parseInt(($('#mY').value || '').replace(/[^\d]/g, ''), 10); if (!y) return toast('금액을 엔으로 입력해 주세요.'); const m = mny(); m.items.push({ y, c: mCat, memo: $('#mMemo').value.trim(), ts: Date.now() }); ls.set('money', m); $('#mY').value = ''; $('#mMemo').value = ''; toast(`${yen(y)} 기록했어요.`); sheetLive && sheetLive(); render(); },
+  mDel(el) { if (!armed(el, '삭제?')) return; const m = mny(); m.items.splice(+el.dataset.i, 1); ls.set('money', m); sheetLive && sheetLive(); render(); },
+  mBudget() { const b = parseInt(($('#mBudget').value || '').replace(/[^\d]/g, ''), 10); if (!b) return toast('예산을 엔으로 입력해 주세요.'); const m = mny(); m.budget = b; ls.set('money', m); toast('예산을 저장했어요.'); sheetLive && sheetLive(); render(); },
+  surveySet() { const s0 = S.content?.survey || {}; openSheet('📝 설문 링크', `<label class="f">구글 폼 주소</label><input class="in" id="svU" inputmode="url" placeholder="https://forms.gle/…" value="${esc(s0.url || '')}"><label class="f">버튼 이름 (선택)</label><input class="in" id="svL" maxlength="30" placeholder="프로그램 만족도 설문" value="${esc(s0.label || '')}"><div class="hint">저장하면 모든 학생 홈 화면에 설문 카드가 뜹니다. 주소를 지우고 저장하면 카드가 사라집니다.</div><button class="btn big full" style="margin-top:12px" data-act="surveySave">저장</button>`); },
+  async surveySave() { const url = $('#svU').value.trim(), label = $('#svL').value.trim(); if (url && !safeUrl(url)) return toast('주소는 https:// 로 시작해야 합니다.'); await B.set('content/survey', url ? { url, label } : null).then(() => { closeSheet(); toast(url ? '설문 링크를 저장했습니다.' : '설문 카드를 내렸습니다.'); }).catch(e => toast('실패: ' + e.message)); },
+  sayEn(el) { if (!window.speechSynthesis) return toast('이 기기는 음성 재생을 지원하지 않습니다.'); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(el.dataset.t); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); },
   /* 공유 · 메일 알림 설정 */
   async share(el) { const t = el.dataset.t; if (navigator.share) { try { await navigator.share({ text: t }); } catch {} } else { try { await navigator.clipboard.writeText(t); toast('복사했습니다. 카톡방에 붙여 넣으세요.'); } catch { toast('공유를 지원하지 않는 기기입니다.'); } } },
   hookSet() { const h = S.hook || {}; openSheet('✉️ 1:1 채팅 메일 알림', `<div class="hint" style="margin:0 0 6px">학생이 "선생님께 채팅"으로 메시지를 보내면 운영 담당 메일로 알려 줍니다. 설정안내.md의 "메일 알림" 순서대로 구글 앱스 스크립트를 만든 뒤, 그 주소와 토큰을 여기에 넣으세요.</div><label class="f">앱스 스크립트 웹 앱 주소</label><input class="in" id="hkU" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(h.url || '')}"><label class="f">토큰 (스크립트의 TOKEN과 같은 값)</label><input class="in" id="hkT" autocapitalize="off" value="${esc(h.token || '')}"><div class="row" style="margin-top:14px"><button class="btn" data-act="hookSave">저장</button><button class="btn ghost" data-act="hookTest">시험 메일 보내기</button><span class="sp"></span><button class="btn red" data-act="hookOff">끄기</button></div><div class="hint">같은 학생의 연속 메시지는 2분에 한 번만 메일로 갑니다. 메일은 보통 1분 안에 도착합니다.</div>`); },
@@ -985,10 +1145,12 @@ const A = {
   async voteClose(el) { if (armed(el)) await B.set('vote/open', false).then(() => shareSheet('결과를 공개했습니다', '🏆 숏폼 투표 결과가 공개되었습니다!\n미션 탭에서 확인하세요.')).catch(() => toast('실패')); },
   async voteReset(el) { if (armed(el)) { await B.remove('votes').catch(() => {}); await B.remove('vote').catch(() => toast('실패')); S.votes = {}; } },
   /* 내 정보 */
-  editInfo(el) { const u = S.users[el.dataset.uid] || {}, i = S.info?.[el.dataset.uid] || {}; openSheet(`🪪 ${u.name || ''} 정보 입력`, `<label class="f">방 번호</label><input class="in" id="iRoom" value="${esc(i.room || '')}" placeholder="예) 1203"><label class="f">룸메이트</label><input class="in" id="iMate" value="${esc(i.mate || '')}"><label class="f">버스 좌석</label><input class="in" id="iSeat" value="${esc(i.seat || '')}" placeholder="예) 3A"><label class="f">메모 (선택)</label><input class="in" id="iMemo" value="${esc(i.memo || '')}"><div class="hint">본인과 인솔 교사만 볼 수 있습니다.</div><button class="btn big full" style="margin-top:12px" data-act="saveInfo" data-uid="${el.dataset.uid}">저장</button>`); },
-  async saveInfo(el) { await B.set('info/' + el.dataset.uid, { room: $('#iRoom').value.trim(), mate: $('#iMate').value.trim(), seat: $('#iSeat').value.trim(), memo: $('#iMemo').value.trim() }).then(() => { closeSheet(); toast('저장했습니다.'); }).catch(e => toast('실패: ' + e.message)); },
+  editInfo(el) { const id = el.dataset.uid, u = S.users[id] || {}, i = S.info?.[id] || {}, rk = rankOf(id);
+    openSheet(`🪪 ${u.name || ''} 정보 입력`, `<label class="f">역할</label><select class="in" id="iRank"><option value="">조원</option>${RANKS.map(r => `<option ${rk === r ? 'selected' : ''}>${r}</option>`).join('')}</select><label class="f">객실 호수</label><input class="in" id="iRoom" value="${esc(i.room || '')}" placeholder="예) 1203호 (바뀌면 다시 입력)"><label class="f">룸메이트</label><input class="in" id="iMate" value="${esc(i.mate || '')}"><label class="f">담당 교사</label><input class="in" id="iTch" value="${esc(i.tch || '')}" placeholder="예) 최○○ 선생님"><label class="f">버스 좌석</label><input class="in" id="iSeat" value="${esc(i.seat || '')}" placeholder="예) 3A"><label class="f">메모 (선택)</label><input class="in" id="iMemo" value="${esc(i.memo || '')}"><div class="hint">역할(조장·부조장)은 모두에게 보이고, 객실·좌석·메모는 본인과 인솔 교사만 봅니다. 조장과 부조장은 서로 다른 객실에 배정합니다.</div><button class="btn big full" style="margin-top:12px" data-act="saveInfo" data-uid="${id}">저장</button>`); },
+  async saveInfo(el) { const id = el.dataset.uid, rk = $('#iRank').value;
+    try { await B.set('info/' + id, { room: $('#iRoom').value.trim(), mate: $('#iMate').value.trim(), tch: $('#iTch').value.trim(), seat: $('#iSeat').value.trim(), memo: $('#iMemo').value.trim() }); await B.set('content/ranks/' + id, rk || null); closeSheet(); toast('저장했습니다.'); } catch (e) { toast('실패: ' + e.message); } },
   /* 편집기 */
-  edit(el) { EDITORS[el.dataset.ed](el.dataset.arg); }, editSched() { EDITORS.sched(); }, editDay() { EDITORS.day(); }, editMissions() { EDITORS.missions(); }, editBingo() { EDITORS.bingo(); },
+  edit(el) { EDITORS[el.dataset.ed](el.dataset.arg); }, editSched() { EDITORS.sched(); }, editDay() { EDITORS.day(); }, editMissions() { EDITORS.missions(); }, editQuests() { EDITORS.quests(); }, editBingo() { EDITORS.bingo(); },
   edAdd() { edRead(); ED.items.push(ED.mk()); drawEd(); const b = $('#shB'); b.scrollTop = b.scrollHeight; },
   edDel(el) { if (!armed(el)) return; edRead(); ED.items.splice(+el.closest('.ed').dataset.i, 1); drawEd(); },
   edMove(el) { edRead(); const i = +el.closest('.ed').dataset.i, j = i + +el.dataset.d; if (j < 0 || j >= ED.items.length) return; [ED.items[i], ED.items[j]] = [ED.items[j], ED.items[i]]; drawEd(); },
@@ -1005,6 +1167,7 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-act
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.ck != null) { const ck = ls.get('check2', {}); ck[t.dataset.ck] = t.checked; ls.set('check2', ck); }
+  if (t.dataset.pk != null) { const d = ls.get('parents', {}); if (t.checked) d[t.dataset.pk] = Date.now(); else delete d[t.dataset.pk]; ls.set('parents', d); render(); }
   if (t.id === 'jGroup') $('#jPinBox').hidden = t.value !== 'T';
   if (t.id === 'pickImg' && composing) { for (const f of t.files) { if (composing.imgs.length >= 5) { toast('사진은 최대 5장입니다.'); break; } composing.imgs.push({ file: f, url: URL.createObjectURL(f) }); } t.value = ''; drawPv(); }
   if (t.id === 'pickVid') { const f = t.files[0]; t.value = ''; onPickVid(f); }
@@ -1014,7 +1177,7 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'chatIn') { t.style.height = ''; t.style.height = Math.min(t.scrollHeight, 96) + 'px'; }
-  if (t.id === 'yenIn' || t.id === 'yenRate') { const r = parseFloat($('#yenRate').value) || 0, y = parseFloat($('#yenIn').value.replace(/,/g, '')) || 0; if (t.id === 'yenRate' && r) ls.set('yenRate', r); $('#yenOut').textContent = '약 ' + Math.round(y * r).toLocaleString('ko-KR') + '원'; }
+  if (t.id === 'yenIn' || t.id === 'yenRate') { const r = parseFloat($('#yenRate').value) || 0; if (t.id === 'yenRate' && r) ls.set('yenRate', r); if ($('#yenIn')) { const y = parseFloat($('#yenIn').value.replace(/,/g, '')) || 0; $('#yenOut').textContent = '약 ' + Math.round(y * r).toLocaleString('ko-KR') + '원'; } }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.id === 'cmtIn') { e.preventDefault(); $('[data-act="cmtSend"]').click(); } });
 
