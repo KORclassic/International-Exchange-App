@@ -388,6 +388,7 @@ const EN_PHRASES = [
 /* ============================================================ */
 
 const DEMO = !CONFIG.firebase.apiKey;
+const KAKAO = /KAKAOTALK/i.test(navigator.userAgent);
 const VIDEO_MAX = 95 * 1024 * 1024;
 const EMOJIS = ['❤️', '👍', '😂', '👏', '😮'];
 const GROUPS = { g1: '1조', g2: '2조', g3: '3조', g4: '4조', T: '교사' };
@@ -462,7 +463,14 @@ let B = null, uid = null, me = null, tab = 'home', pane = 'chat', room = 'all', 
 const isAdmin = () => me?.role === 'admin';
 const isStaff = () => me?.role === 'admin' || me?.role === 'teacher';
 const staffOf = u => u.role === 'teacher' || u.role === 'admin';
-const students = () => entries(S.users).filter(u => !staffOf(u));
+/* 같은 사람이 카톡·크롬·홈 화면 아이콘처럼 다른 곳에서 들어와 여러 번 가입해도 한 명으로 묶어 보여 줍니다 (역할+조+이름이 같으면 같은 사람) */
+const nkey = u => `${staffOf(u) ? 'T' : u.group}|${String(u.name || '').replace(/\s+/g, '')}`;
+function people(list) { const m = new Map(); for (const u of list) { const k = nkey(u), t = u.seen || u.ts || 0, p = m.get(k); if (!p) m.set(k, { ...u, ids: [u.id], _t: t }); else { p.ids.push(u.id); if (t >= p._t) { const ids = p.ids; Object.assign(p, u, { ids, _t: t }); } } } return [...m.values()]; }
+const students = () => people(entries(S.users).filter(u => !staffOf(u)));
+const idsOf = p => p.ids || [p.id];
+const anyOf = (map, p) => idsOf(p).some(i => map?.[i]);
+const firstOf = (map, p) => { for (const i of idsOf(p)) if (map?.[i]) return map[i]; };
+const personOf = id => people(entries(S.users)).find(p => p.ids.includes(id)) || { id, ids: [id], ...(S.users[id] || {}) };
 const C = k => { const v = S.content?.[k]; if (v == null || v === '') return DEF[k]; return Array.isArray(DEF[k]) ? arr(v) : v; };
 const G = k => S.content?.guide?.[k] || DEF.guide[k];
 const missions = () => C('missions');
@@ -472,8 +480,10 @@ const qOf = id => quests().find(q => q.id === id);
 const tagLabel = t => { const n = mNo(t); if (n) return `🎯 미션 ${n}`; const q = qOf(t); return q ? `🔎 ${q.place}` : ''; };
 const isTask = t => !!tagLabel(t);
 const rankOf = id => (S.content?.ranks || {})[id] || '';
+const rankP = p => idsOf(p).map(rankOf).find(Boolean) || '';
+const infoP = p => firstOf(S.info, p) || {};
 const RANKS = ['조장', '부조장'];
-const myRooms = () => (isStaff() ? ['all', ...GS, ...students().map(u => 'dm_' + u.id).filter(r => r === room || Object.keys(S.chat[r] || {}).length)] : ['all', me.group, 'dm_' + uid]);
+const myRooms = () => (isStaff() ? ['all', ...GS, ...students().flatMap(p => idsOf(p).map(i => 'dm_' + i)).filter(r => r === room || Object.keys(S.chat[r] || {}).length)] : ['all', me.group, 'dm_' + uid]);
 const roomName = r => (r === 'all' ? '전체' : r.startsWith('dm_') ? (isStaff() ? `💬 ${S.users[r.slice(3)]?.name || '학생'}` : '💬 선생님께') : GROUPS[r] + (isStaff() ? '' : ' (우리 조)'));
 const seen = k => ls.get('seen', {})[k] || 0;
 const markSeen = (k, ts) => { const s = ls.get('seen', {}); if (ts > (s[k] || 0)) { s[k] = ts; ls.set('seen', s); } };
@@ -601,10 +611,10 @@ function rollCards() {
   return entries(S.roll).filter(r => r.open).sort((a, b) => tsOf(b) - tsOf(a)).map(r => {
     const ch = S.rollChecks[r.id] || {}; let body, cnt;
     if (r.kind === 'cabin') {
-      let reps = stu.filter(s => RANKS.includes(rankOf(s.id))); const fb = !reps.length; if (fb) reps = stu;
-      cnt = `${reps.filter(s => ch[s.id]).length}/${reps.length}${fb ? '명' : '실'}`;
-      const chip = s => { const rm = S.info?.[s.id]?.room, lb = `${rankOf(s.id) ? rankOf(s.id) + ' ' : ''}${esc(s.name)}${rm ? ' · ' + esc(rm) : ''}`; return ch[s.id] ? `<span class="btn sm ok">✓ ${lb}</span>` : `<span class="btn sm red">${lb}</span>`; };
-      const amRep = reps.some(s => s.id === uid);
+      let reps = stu.filter(s => RANKS.includes(rankP(s))); const fb = !reps.length; if (fb) reps = stu;
+      cnt = `${reps.filter(s => anyOf(ch, s)).length}/${reps.length}${fb ? '명' : '실'}`;
+      const chip = s => { const rm = infoP(s).room, lb = `${rankP(s) ? rankP(s) + ' ' : ''}${esc(s.name)}${rm ? ' · ' + esc(rm) : ''}`; return anyOf(ch, s) ? `<span class="btn sm ok">✓ ${lb}</span>` : `<span class="btn sm red">${lb}</span>`; };
+      const amRep = reps.some(s => idsOf(s).includes(uid));
       body = isStaff() ? GS.map(g => { const gs = reps.filter(s => s.group === g); return gs.length ? `<div class="row wrap" style="margin-top:6px"><b style="font-size:13px;width:32px">${GROUPS[g]}</b>${gs.map(chip).join('')}</div>` : ''; }).join('') + (fb ? '<div class="hint">조장·부조장이 정해지지 않아 모든 학생이 각자 보고합니다. (멤버 탭 → 정보에서 지정)</div>' : '')
         : amRep ? (ch[uid] ? `<div class="done">✓ 우리 객실 보고 완료</div>` : `<button class="btn ok big full" data-act="rollCabin" data-rid="${r.id}">🛏️ 우리 객실 인원 모두 확인</button><div class="hint">같은 방 친구가 방에 있는지 확인한 뒤 누르세요.</div>`)
         : `<div class="hint" style="margin:0 0 6px">조장·부조장이 객실 인원을 보고합니다.</div><div class="row wrap">${reps.filter(s => s.group === me.group).map(chip).join('')}</div>`;
@@ -613,8 +623,8 @@ function rollCards() {
       const rowsHtml = gs.map(g => `<div class="row" style="margin-top:6px"><b style="font-size:13px;width:32px">${GROUPS[g]}</b>${ch[g] ? `<span class="done">✓ 함께 있음</span><span class="meta">${esc(ch[g].name)} · ${fmtTime(tsOf(ch[g]))}</span>` : `<span class="miss" style="margin:0">미보고</span>`}</div>`).join('');
       body = isStaff() ? rowsHtml : (ch[me.group] ? `<div class="done">✓ ${GROUPS[me.group]} 보고 완료 <span class="meta">(${esc(ch[me.group].name)})</span></div>` : `<button class="btn ok big full" data-act="rollGroup" data-rid="${r.id}">👥 우리 조 모두 함께 있어요</button><div class="hint">조원이 모두 옆에 있는지 확인한 뒤, 조에서 한 명만 누르면 됩니다.</div>`);
     } else {
-      cnt = `${stu.filter(s => ch[s.id]).length}/${stu.length}명`;
-      body = isStaff() ? GS.map(g => { const gs = stu.filter(s => s.group === g); if (!gs.length) return ''; return `<div class="row wrap" style="margin-top:6px"><b style="font-size:13px;width:32px">${GROUPS[g]}</b>${gs.map(s => ch[s.id] ? `<span class="btn sm ok">✓ ${esc(s.name)}${ch[s.id].by ? ' (대리)' : ''}</span>` : (isAdmin() ? `<button class="btn sm red" data-act="rollFor" data-rid="${r.id}" data-uid="${s.id}">${esc(s.name)}</button>` : `<span class="btn sm red">${esc(s.name)}</span>`)).join('')}</div>`; }).join('') + (isAdmin() ? '<div class="hint">빨간 이름을 누르면 대신 체크됩니다.</div>' : '')
+      cnt = `${stu.filter(s => anyOf(ch, s)).length}/${stu.length}명`;
+      body = isStaff() ? GS.map(g => { const gs = stu.filter(s => s.group === g); if (!gs.length) return ''; return `<div class="row wrap" style="margin-top:6px"><b style="font-size:13px;width:32px">${GROUPS[g]}</b>${gs.map(s => anyOf(ch, s) ? `<span class="btn sm ok">✓ ${esc(s.name)}${firstOf(ch, s).by ? ' (대리)' : ''}</span>` : (isAdmin() ? `<button class="btn sm red" data-act="rollFor" data-rid="${r.id}" data-uid="${s.id}">${esc(s.name)}</button>` : `<span class="btn sm red">${esc(s.name)}</span>`)).join('')}</div>`; }).join('') + (isAdmin() ? '<div class="hint">빨간 이름을 누르면 대신 체크됩니다.</div>' : '')
         : (ch[uid] ? `<div class="done">✓ 확인 완료</div>` : `<button class="btn ok big full" data-act="rollMe" data-rid="${r.id}">🙋 여기 있어요</button>`);
     }
     return `<div class="card" style="border-left:4px solid var(--ok)"><div class="row"><b>${{ cabin: '🛏️', group: '👥' }[r.kind] || '🙋'} ${esc(r.title)}</b><span class="sp"></span><b style="color:var(--ok)">${cnt}</b></div><div class="meta">${{ cabin: '객실 점호 (조장·부조장 보고)', group: '조별 보고' }[r.kind] || '개별 확인'} · ${fmtTime(tsOf(r))} 시작</div><div style="margin-top:10px">${body}</div>${isAdmin() ? `<button class="btn gray sm" style="margin-top:10px" data-act="rollClose" data-rid="${r.id}">마감하기</button>` : ''}</div>`;
@@ -640,7 +650,7 @@ function renderHome() {
   }
   const stu = students(), total = stu.length;
   const notices = entries(S.notices).sort((a, b) => tsOf(b) - tsOf(a)).slice(0, 8).map(n => {
-    const ak = S.acks[n.id] || {}, cnt = stu.filter(s => ak[s.id]).length, missing = stu.filter(s => !ak[s.id]).map(s => s.name);
+    const ak = S.acks[n.id] || {}, cnt = stu.filter(s => anyOf(ak, s)).length, missing = stu.filter(s => !anyOf(ak, s)).map(s => s.name);
     return `<div class="card notice"><div class="meta">📢 ${esc(n.name)} · ${fmtTime(tsOf(n))}</div><p>${esc(n.text)}</p>
       ${isStaff() ? `<div class="row"><b style="font-size:13px">확인 ${cnt}/${total}</b><span class="sp"></span>${isAdmin() ? shareBtn(`[히로시마 교류]\n📢 공지\n${n.text}\n\n앱에서 확인 👉 ${appUrl()}`) + `<button class="btn sm red" data-act="delNotice" data-id="${n.id}">삭제</button>` : ''}</div>${missing.length ? `<div class="miss">미확인: ${esc(missing.join(', '))}</div>` : ''}`
         : (ak[uid] ? `<span class="done">✓ 확인했어요</span>` : `<button class="btn full" data-act="ack" data-id="${n.id}">확인했어요</button>`)}</div>`;
@@ -794,13 +804,13 @@ function questHtml(ps) {
 
 /* ---------- 멤버 · 내 정보 ---------- */
 function renderMembers() {
-  const us = entries(S.users).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
-  const inf = S.info?.[uid] || {}, mates = us.filter(u => u.group === me.group && !staffOf(u) && u.id !== uid).map(u => u.name);
-  const lead = r => us.filter(u => u.group === me.group && rankOf(u.id) === r).map(u => u.name).join(', ');
-  const myCard = isStaff() ? '' : `<div class="card" style="border-left:4px solid var(--pri2)"><b>🪪 내 정보</b>${rankOf(uid) ? `<span class="rk">${rankOf(uid)}</span>` : ''}<div class="kv"><span>객실</span><b>${esc(inf.room || '미정')}</b><span>룸메이트</span><b>${esc(inf.mate || '미정')}</b><span>우리 조</span><b>${GROUPS[me.group]}${mates.length ? ' · ' + esc(mates.join(', ')) : ''}</b><span>조장</span><b>${esc(lead('조장') || '미정')}</b><span>부조장</span><b>${esc(lead('부조장') || '미정')}</b><span>담당 교사</span><b>${esc(inf.tch || '미정')}</b><span>버스 좌석</span><b>${esc(inf.seat || '미정')}</b></div>${inf.memo ? `<div class="hint">${esc(inf.memo)}</div>` : ''}<div class="hint">객실 호수는 바뀔 수 있어요. 바뀌면 선생님이 다시 입력합니다.</div></div>`;
-  const btn = u => (u.id === uid ? '' : isStaff() ? (!staffOf(u) ? `<button class="btn sm ghost" data-act="dm" data-uid="${u.id}">💬</button>${isAdmin() ? `<button class="btn sm gray" data-act="editInfo" data-uid="${u.id}">정보</button>` : ''}` : '') : (staffOf(u) ? `<button class="btn sm ghost" data-act="dm" data-uid="${uid}">💬 채팅</button>` : ''));
-  const sub = u => { const i = S.info?.[u.id]; if (!isStaff() || !i) return ''; const t = [i.room && '객실 ' + i.room, i.seat && '좌석 ' + i.seat, i.tch && '담당 ' + i.tch].filter(Boolean).join(' · '); return t ? `<div class="meta">${esc(t)}</div>` : ''; };
-  const sec = (title, list) => (list.length ? `<h3 class="sec">${title} <span class="meta">${list.length}명</span></h3><div class="card" style="padding:4px 14px">${list.map(u => `<div class="mem">${av(u.name, u.group)}<div><b>${esc(u.name)}</b>${u.id === uid ? '<span class="gtag">나</span>' : ''}${u.role === 'admin' ? '<span class="mtag">운영 담당</span>' : ''}${rankOf(u.id) ? `<span class="rk">${rankOf(u.id)}</span>` : ''}${sub(u)}</div><span class="sp"></span>${btn(u)}</div>`).join('')}</div>` : '');
+  const us = people(entries(S.users)).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko')), mineP = personOf(uid), isMe = u => idsOf(u).includes(uid);
+  const inf = S.info?.[uid] || {}, mates = us.filter(u => u.group === me.group && !staffOf(u) && !isMe(u)).map(u => u.name);
+  const lead = r => us.filter(u => u.group === me.group && !staffOf(u) && rankP(u) === r).map(u => u.name).join(', ');
+  const myCard = isStaff() ? '' : `<div class="card" style="border-left:4px solid var(--pri2)"><b>🪪 내 정보</b>${rankP(mineP) ? `<span class="rk">${rankP(mineP)}</span>` : ''}<div class="kv"><span>객실</span><b>${esc(inf.room || '미정')}</b><span>룸메이트</span><b>${esc(inf.mate || '미정')}</b><span>우리 조</span><b>${GROUPS[me.group]}${mates.length ? ' · ' + esc(mates.join(', ')) : ''}</b><span>조장</span><b>${esc(lead('조장') || '미정')}</b><span>부조장</span><b>${esc(lead('부조장') || '미정')}</b><span>담당 교사</span><b>${esc(inf.tch || '미정')}</b><span>버스 좌석</span><b>${esc(inf.seat || '미정')}</b></div>${inf.memo ? `<div class="hint">${esc(inf.memo)}</div>` : ''}<div class="hint">객실 호수는 바뀔 수 있어요. 바뀌면 선생님이 다시 입력합니다.</div></div>`;
+  const btn = u => (isMe(u) ? '' : isStaff() ? (!staffOf(u) ? `<button class="btn sm ghost" data-act="dm" data-uid="${u.id}">💬</button>${isAdmin() ? `<button class="btn sm gray" data-act="editInfo" data-uid="${u.id}">정보</button>` : ''}` : '') : (staffOf(u) ? `<button class="btn sm ghost" data-act="dm" data-uid="${uid}">💬 채팅</button>` : ''));
+  const sub = u => { const i = firstOf(S.info, u); if (!isStaff() || !i) return ''; const t = [i.room && '객실 ' + i.room, i.seat && '좌석 ' + i.seat, i.tch && '담당 ' + i.tch].filter(Boolean).join(' · '); return t ? `<div class="meta">${esc(t)}</div>` : ''; };
+  const sec = (title, list) => (list.length ? `<h3 class="sec">${title} <span class="meta">${list.length}명</span></h3><div class="card" style="padding:4px 14px">${list.map(u => `<div class="mem">${av(u.name, u.group)}<div><b>${esc(u.name)}</b>${isMe(u) ? '<span class="gtag">나</span>' : ''}${u.role === 'admin' ? '<span class="mtag">운영 담당</span>' : ''}${rankP(u) ? `<span class="rk">${rankP(u)}</span>` : ''}${isAdmin() && idsOf(u).length > 1 ? `<span class="gtag">기기 ${idsOf(u).length}곳</span>` : ''}${sub(u)}</div><span class="sp"></span>${btn(u)}</div>`).join('')}</div>` : '');
   const ts = us.filter(staffOf), st = us.filter(u => !staffOf(u));
   setHtml($('#v-members'), myCard + `<div class="card"><b>가입한 멤버 ${us.length}명</b><div class="meta">학생 ${st.length}명 · 인솔 교사 ${ts.length}명</div></div>` + sec('인솔 교사', ts) + GS.map(g => sec(GROUPS[g], st.filter(u => u.group === g))).join('') + (isStaff() ? '' : '<div class="hint">선생님 옆의 채팅 버튼을 누르면 인솔 교사 모두가 함께 보는 1:1 방이 열립니다.</div>'));
 }
@@ -1021,7 +1031,8 @@ function openBell() {
 
 /* ---------- 가입 ---------- */
 function showJoin(edit) {
-  $('#joinBox').innerHTML = `<h2 style="margin:0 0 4px;color:var(--pri)">히로시마 교류 🇯🇵</h2><div class="meta">${edit ? '이름을 수정합니다.' : '처음 한 번만 입력하면 됩니다.'}</div>
+  $('#joinBox').innerHTML = `<h2 style="margin:0 0 4px;color:var(--pri)">히로시마 교류 🇯🇵</h2><div class="meta">${edit ? '이름을 수정합니다.' : '처음 한 번만 입력하면 됩니다. 앞으로는 홈 화면의 앱 아이콘으로만 들어오세요. 카톡 링크로 들어오면 따로 가입됩니다.'}</div>
+    ${KAKAO && !edit ? '<div class="warnbox" style="margin:10px 0 0"><b>카카오톡 안에서 가입하지 마세요.</b>\n여기서 가입하면 크롬·사파리와 따로 가입됩니다. 화면의 ⋮ 또는 공유 버튼 → "다른 브라우저로 열기"를 눌러 주세요.</div>' : ''}
     <label class="f">이름</label><input class="in" id="jName" maxlength="10" placeholder="홍길동" value="${esc(me?.name || '')}">
     ${edit ? '' : `<label class="f">소속</label><select class="in" id="jGroup"><option value="g1">1조</option><option value="g2">2조</option><option value="g3">3조</option><option value="g4">4조</option><option value="T">인솔 교사</option></select>
     <label class="f">입장 코드</label><input class="in" id="jCode" autocapitalize="off" autocomplete="off" placeholder="${DEMO ? '체험 모드: 아무 글자나 입력' : '선생님이 알려준 코드'}">
@@ -1049,6 +1060,7 @@ async function doJoin() {
 let started = false, votesSub = false;
 function start() {
   if (started) return render(); started = true; loadCache();
+  if (uid && uid !== 'offline') B.set('users/' + uid + '/seen', B.now()).catch(() => {});
   for (const k of ['users', 'posts', 'comments', 'reactions', 'acks', 'roll', 'rollChecks', 'content', 'muster', 'polls', 'pollVotes', 'bingo']) B.on(k, v => { S[k] = v; sched(); });
   B.on('hook', v => { S.hook = v; });
   B.on('notices', v => { if (noticesReady) Object.entries(v).forEach(([id, n]) => { if (!S.notices[id] && n.uid !== uid) toast('📢 새 공지: ' + String(n.text).slice(0, 40)); }); S.notices = v; noticesReady = true; sched(); });
@@ -1145,10 +1157,11 @@ const A = {
   async voteClose(el) { if (armed(el)) await B.set('vote/open', false).then(() => shareSheet('결과를 공개했습니다', '🏆 숏폼 투표 결과가 공개되었습니다!\n미션 탭에서 확인하세요.')).catch(() => toast('실패')); },
   async voteReset(el) { if (armed(el)) { await B.remove('votes').catch(() => {}); await B.remove('vote').catch(() => toast('실패')); S.votes = {}; } },
   /* 내 정보 */
-  editInfo(el) { const id = el.dataset.uid, u = S.users[id] || {}, i = S.info?.[id] || {}, rk = rankOf(id);
+  editInfo(el) { const id = el.dataset.uid, u = personOf(id), i = infoP(u), rk = rankP(u);
     openSheet(`🪪 ${u.name || ''} 정보 입력`, `<label class="f">역할</label><select class="in" id="iRank"><option value="">조원</option>${RANKS.map(r => `<option ${rk === r ? 'selected' : ''}>${r}</option>`).join('')}</select><label class="f">객실 호수</label><input class="in" id="iRoom" value="${esc(i.room || '')}" placeholder="예) 1203호 (바뀌면 다시 입력)"><label class="f">룸메이트</label><input class="in" id="iMate" value="${esc(i.mate || '')}"><label class="f">담당 교사</label><input class="in" id="iTch" value="${esc(i.tch || '')}" placeholder="예) 최○○ 선생님"><label class="f">버스 좌석</label><input class="in" id="iSeat" value="${esc(i.seat || '')}" placeholder="예) 3A"><label class="f">메모 (선택)</label><input class="in" id="iMemo" value="${esc(i.memo || '')}"><div class="hint">역할(조장·부조장)은 모두에게 보이고, 객실·좌석·메모는 본인과 인솔 교사만 봅니다. 조장과 부조장은 서로 다른 객실에 배정합니다.</div><button class="btn big full" style="margin-top:12px" data-act="saveInfo" data-uid="${id}">저장</button>`); },
   async saveInfo(el) { const id = el.dataset.uid, rk = $('#iRank').value;
-    try { await B.set('info/' + id, { room: $('#iRoom').value.trim(), mate: $('#iMate').value.trim(), tch: $('#iTch').value.trim(), seat: $('#iSeat').value.trim(), memo: $('#iMemo').value.trim() }); await B.set('content/ranks/' + id, rk || null); closeSheet(); toast('저장했습니다.'); } catch (e) { toast('실패: ' + e.message); } },
+    const v = { room: $('#iRoom').value.trim(), mate: $('#iMate').value.trim(), tch: $('#iTch').value.trim(), seat: $('#iSeat').value.trim(), memo: $('#iMemo').value.trim() };
+    try { for (const i of idsOf(personOf(id))) { await B.set('info/' + i, v); await B.set('content/ranks/' + i, rk || null); } closeSheet(); toast('저장했습니다.'); } catch (e) { toast('실패: ' + e.message); } },
   /* 편집기 */
   edit(el) { EDITORS[el.dataset.ed](el.dataset.arg); }, editSched() { EDITORS.sched(); }, editDay() { EDITORS.day(); }, editMissions() { EDITORS.missions(); }, editQuests() { EDITORS.quests(); }, editBingo() { EDITORS.bingo(); },
   edAdd() { edRead(); ED.items.push(ED.mk()); drawEd(); const b = $('#shB'); b.scrollTop = b.scrollHeight; },
@@ -1184,10 +1197,12 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isCompos
 /* ---------- 시작 ---------- */
 (async () => {
   const rb = $('#ribbon');
+  if (KAKAO) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);   // 카톡 안의 브라우저는 저장 공간이 따로라 중복 가입이 생김 → 크롬·사파리로 열기
   if (DEMO) { rb.hidden = false; rb.textContent = '체험 모드 · 이 기기에만 저장됩니다 (설정 전)'; }
+  if (KAKAO) { rb.hidden = false; rb.textContent = '⚠️ 카카오톡 안에서 열렸어요. ⋮ → "다른 브라우저로 열기"를 눌러 주세요.'; }
   try { B = DEMO ? demoBackend() : await fbBackend(); uid = B.uid; }
   catch (e) { console.error(e); rb.hidden = false; rb.textContent = '서버에 연결하지 못했습니다. 저장된 내용만 볼 수 있습니다.'; me = ls.get('me') || { name: '손님', group: 'g1', role: 'student' }; uid = ls.get('joinedUid') || 'offline'; loadCache(); const no = async () => { throw new Error('오프라인'); }; B = { uid, conn() {}, on() {}, get: async () => null, push: no, set: no, remove: no, now: () => Date.now() }; return render(); }
-  let offT; B.conn(ok => { clearTimeout(offT); if (ok) { if (!DEMO) rb.hidden = true; } else offT = setTimeout(() => { rb.hidden = false; rb.textContent = '오프라인 · 저장된 내용을 보여 줍니다. 연결되면 자동으로 이어집니다.'; }, 4000); });
+  let offT; B.conn(ok => { clearTimeout(offT); if (ok) { if (!DEMO && !KAKAO) rb.hidden = true; } else offT = setTimeout(() => { rb.hidden = false; rb.textContent = '오프라인 · 저장된 내용을 보여 줍니다. 연결되면 자동으로 이어집니다.'; }, 4000); });
   const cm = ls.get('me');
   if (cm && ls.get('joinedUid') === uid) {   // 이미 가입한 기기: 인터넷이 없어도 바로 시작
     me = cm; start();

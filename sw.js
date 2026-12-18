@@ -1,5 +1,5 @@
 // 오프라인에서도 일정·안내가 열리도록 앱 파일을 저장해 둡니다.
-const CACHE = 'hiroshima-v6';
+const CACHE = 'hiroshima-v7';
 const LIBS = ['app', 'auth', 'database'].map(n => `https://www.gstatic.com/firebasejs/11.6.1/firebase-${n}.js`);
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
