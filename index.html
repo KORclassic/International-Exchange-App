@@ -563,7 +563,7 @@ function postCard(p, detail) {
     : `<img src="${esc(thumb(x.u))}" loading="lazy" alt="" data-act="view" data-pid="${p.id}" data-i="${i}">`).join('')}</div>` : '';
   const link = safeUrl(p.link);
   return `<div class="card post">
-    <div class="head">${av(p.name, p.group)}<div><div class="nm">${esc(p.name)}<span class="gtag">${GROUPS[p.group] || ''}</span>${tagLabel(p.tag) ? `<span class="mtag">${esc(tagLabel(p.tag))}</span>` : ''}</div><div class="meta">${fmtTime(tsOf(p))}</div></div></div>
+    <div class="head">${av(p.name, p.group)}<div><div class="nm">${esc(p.name)}<span class="gtag">${GROUPS[p.group] || ''}</span>${tagLabel(p.tag) ? `<span class="mtag">${esc(tagLabel(p.tag))}</span>` : ''}</div><div class="meta">${fmtTime(tsOf(p))}${p.edited ? ' · 수정됨' : ''}</div></div></div>
     ${p.text ? `<p class="txt">${esc(p.text)}</p>` : ''}${mh}
     ${link ? `<a class="linkbox" href="${esc(link)}" target="_blank" rel="noopener">🔗 ${esc(link)}</a>` : ''}
     <div class="reacts">${EMOJIS.map(e => { const c = Object.values(rs).filter(r => r.e === e).length; return `<button class="rb ${mine === e ? 'on' : ''}" data-act="react" data-pid="${p.id}" data-e="${e}">${e}${c ? `<b>${c}</b>` : ''}</button>`; }).join('')}
@@ -651,8 +651,8 @@ function renderHome() {
   const stu = students(), total = stu.length;
   const notices = entries(S.notices).sort((a, b) => tsOf(b) - tsOf(a)).slice(0, 8).map(n => {
     const ak = S.acks[n.id] || {}, cnt = stu.filter(s => anyOf(ak, s)).length, missing = stu.filter(s => !anyOf(ak, s)).map(s => s.name);
-    return `<div class="card notice"><div class="meta">📢 ${esc(n.name)} · ${fmtTime(tsOf(n))}</div><p>${esc(n.text)}</p>
-      ${isStaff() ? `<div class="row"><b style="font-size:13px">확인 ${cnt}/${total}</b><span class="sp"></span>${isAdmin() ? shareBtn(`[히로시마 교류]\n📢 공지\n${n.text}\n\n앱에서 확인 👉 ${appUrl()}`) + `<button class="btn sm red" data-act="delNotice" data-id="${n.id}">삭제</button>` : ''}</div>${missing.length ? `<div class="miss">미확인: ${esc(missing.join(', '))}</div>` : ''}`
+    return `<div class="card notice"><div class="meta">📢 ${esc(n.name)} · ${fmtTime(tsOf(n))}${n.edited ? ' · 수정됨' : ''}</div><p>${esc(n.text)}</p>
+      ${isStaff() ? `<div class="row"><b style="font-size:13px">확인 ${cnt}/${total}</b><span class="sp"></span>${isAdmin() ? shareBtn(`[히로시마 교류]\n📢 공지\n${n.text}\n\n앱에서 확인 👉 ${appUrl()}`) + `<button class="btn sm gray" data-act="editOpen" data-k="notice" data-id="${n.id}">수정</button><button class="btn sm red" data-act="delNotice" data-id="${n.id}">삭제</button>` : ''}</div>${missing.length ? `<div class="miss">미확인: ${esc(missing.join(', '))}</div>` : ''}`
         : (ak[uid] ? `<span class="done">✓ 확인했어요</span>` : `<button class="btn full" data-act="ack" data-id="${n.id}">확인했어요</button>`)}</div>`;
   }).join('');
   const polls = pollCards();
@@ -744,7 +744,7 @@ function renderTalk() {
     const list = $('#chatList'), msgs = entries(S.chat[room]).sort((a, b) => tsOf(a) - tsOf(b));
     const near = list.scrollHeight - list.scrollTop - list.clientHeight < 120, before = list.children.length;
     reconcile(list, msgs, m => m.id, m => { const mine = m.uid === uid, img = imgSrc(m.img);
-      return `<div class="msg ${mine ? 'me' : ''}">${mine ? '' : av(m.name, m.group)}<div style="min-width:0;max-width:74%">${mine ? '' : `<div class="who">${esc(m.name)}<span class="gtag">${GROUPS[m.group] || ''}</span></div>`}<div class="bub">${img ? `<img src="${esc(thumb(img))}" alt="" data-act="viewImg" data-u="${esc(img)}">` : ''}${esc(m.text || '')}</div></div><div class="tm">${fmtTime(tsOf(m))}${mine || isAdmin() ? `<br><button class="del" data-act="delMsg" data-id="${m.id}">삭제</button>` : ''}</div></div>`; });
+      return `<div class="msg ${mine ? 'me' : ''}">${mine ? '' : av(m.name, m.group)}<div style="min-width:0;max-width:74%">${mine ? '' : `<div class="who">${esc(m.name)}<span class="gtag">${GROUPS[m.group] || ''}</span></div>`}<div class="bub">${img ? `<img src="${esc(thumb(img))}" alt="" data-act="viewImg" data-u="${esc(img)}">` : ''}${esc(m.text || '')}</div></div><div class="tm">${fmtTime(tsOf(m))}${m.edited ? '<br>수정됨' : ''}${mine ? `<br><button class="del" data-act="editOpen" data-k="msg" data-id="${m.id}">수정</button>` : ''}${mine || isAdmin() ? `<br><button class="del" data-act="delMsg" data-id="${m.id}">삭제</button>` : ''}</div></div>`; });
     if (near || before === 0) list.scrollTop = list.scrollHeight;
     if (msgs.length) markSeen('chat_' + room, Math.max(...msgs.map(tsOf)));
   } else {
@@ -864,8 +864,8 @@ function openPost(pid) {
     setHtml($('#shB'), postCard({ id: pid, ...p }, true) +
       (rs.length ? `<div class="hint" style="margin:-4px 2px 10px">${rs.map(r => `${r.e} ${esc(r.name)}`).join(' · ')}</div>` : '') +
       `<b style="font-size:14px">댓글 ${cs.length}</b>` +
-      (cs.map(c => `<div class="cmt">${av(c.name, c.group)}<div class="b"><b style="font-size:13px">${esc(c.name)}</b><span class="gtag">${GROUPS[c.group] || ''}</span> <span class="meta">${fmtTime(tsOf(c))}</span><p>${esc(c.text)}</p></div>${c.uid === uid || isAdmin() ? `<button class="meta" data-act="delCmt" data-pid="${pid}" data-id="${c.id}">삭제</button>` : ''}</div>`).join('') || '<div class="empty" style="padding:18px 0">첫 댓글을 남겨 보세요.</div>') +
-      (p.uid === uid || isAdmin() ? `<button class="btn red sm" style="margin-top:14px" data-act="delPost" data-pid="${pid}">이 글 삭제</button>` : ''));
+      (cs.map(c => `<div class="cmt">${av(c.name, c.group)}<div class="b"><b style="font-size:13px">${esc(c.name)}</b><span class="gtag">${GROUPS[c.group] || ''}</span> <span class="meta">${fmtTime(tsOf(c))}${c.edited ? ' · 수정됨' : ''}</span><p>${esc(c.text)}</p></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${c.uid === uid ? `<button class="meta" data-act="editOpen" data-k="cmt" data-pid="${pid}" data-id="${c.id}">수정</button>` : ''}${c.uid === uid || isAdmin() ? `<button class="meta" data-act="delCmt" data-pid="${pid}" data-id="${c.id}">삭제</button>` : ''}</div></div>`).join('') || '<div class="empty" style="padding:18px 0">첫 댓글을 남겨 보세요.</div>') +
+      (p.uid === uid || isAdmin() ? `<div class="row" style="margin-top:14px">${p.uid === uid ? `<button class="btn sm gray" data-act="editOpen" data-k="post" data-pid="${pid}">글 수정</button>` : ''}<button class="btn red sm" data-act="delPost" data-pid="${pid}">이 글 삭제</button></div>` : ''));
   });
 }
 
@@ -1115,6 +1115,23 @@ const A = {
     await B.push('roll', { title, kind, open: true, uid, ts: B.now() }).then(() => shareSheet('인원 보고를 시작했습니다', `🙋 ${title}\n${how}`)).catch(e => toast('실패: ' + e.message)); },
   async rollCabin(el) { if (!armed(el, '같은 방 친구 확인했나요? 한 번 더 누르면 보고')) return; await B.set(`rollChecks/${el.dataset.rid}/${uid}`, { name: me.name, group: me.group, rank: rankOf(uid), ts: B.now() }).then(() => toast('객실 보고 완료')).catch(() => toast('연결을 확인해 주세요.')); },
   /* 공지 */
+  editOpen(el) {
+    const { k, id, pid } = el.dataset;
+    const T = { msg: [`chat/${room}/${id}`, () => S.chat[room]?.[id], '메시지 수정'], post: ['posts/' + pid, () => S.posts[pid], '글 수정'], cmt: [`comments/${pid}/${id}`, () => S.comments[pid]?.[id], '댓글 수정'], notice: ['notices/' + id, () => S.notices[id], '공지 수정'] }[k];
+    const cur = T && T[1](); if (!cur) return toast('이미 삭제된 글입니다.');
+    EDT = { path: T[0], back: k === 'post' || k === 'cmt' ? pid : null, notice: k === 'notice' };
+    openSheet(T[2], `<textarea class="in" id="edtIn" rows="${k === 'msg' || k === 'cmt' ? 4 : 8}" maxlength="${k === 'cmt' ? 300 : 2000}">${esc(cur.text || '')}</textarea>${k === 'notice' ? '<div class="hint" style="margin-top:8px">고친 공지는 학생 화면에 "수정됨"으로 표시됩니다. 이미 "확인했어요"를 누른 학생 기록은 그대로 남습니다.</div>' : ''}`,
+      `<div class="row" style="width:100%"><button class="btn gray" data-act="editCancel">취소</button><span class="sp"></span><button class="btn" data-act="editSave">저장</button></div>`);
+    setTimeout(() => { const t = $('#edtIn'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 120);
+  },
+  editCancel() { const b = EDT?.back; EDT = null; if (b) openPost(b); else closeSheet(); },
+  async editSave(el) {
+    if (!EDT) return closeSheet(); const text = $('#edtIn').value.trim();
+    if (!text && (EDT.notice || EDT.path.startsWith('comments/'))) return toast('내용을 입력해 주세요.');
+    el.disabled = true;
+    try { await B.set(EDT.path + '/text', text); await B.set(EDT.path + '/edited', B.now()); const b = EDT.back; EDT = null; toast('수정했습니다.'); if (b) openPost(b); else closeSheet(); }
+    catch { el.disabled = false; toast('수정 실패 · 연결을 확인해 주세요.'); }
+  },
   async delNotice(el) { if (armed(el)) await B.remove('notices/' + el.dataset.id).catch(() => toast('삭제 실패')); },
   newNotice() { openSheet('📢 공지 쓰기', `<textarea class="in" id="nTxt" rows="5" maxlength="500" placeholder="예) 내일 조식은 7시, 로비 집합은 7시 50분입니다."></textarea><div class="hint">공지는 모든 학생의 홈 화면에 뜨고, 누가 확인했는지 볼 수 있습니다.</div><button class="btn big full" style="margin-top:12px" data-act="sendNotice">공지 올리기</button>`); },
   async sendNotice() { const text = $('#nTxt').value.trim(); if (!text) return; await B.push('notices', { text, uid, name: me.name, ts: B.now() }).then(() => shareSheet('공지를 올렸습니다', `📢 공지\n${text}`)).catch(e => toast('실패: ' + e.message)); },
@@ -1174,6 +1191,7 @@ const A = {
   join: doJoin, rename() { showJoin(true); }, cancelJoin() { $('#join').classList.remove('on'); },
   async saveName() { const name = $('#jName').value.trim(); if (!name) return; me.name = name; ls.set('me', me); await B.set('users/' + uid + '/name', name).catch(() => {}); $('#join').classList.remove('on'); render(); toast('수정했습니다. 새로 쓰는 글부터 적용됩니다.'); }
 };
+let EDT = null;
 function armed(el, msg = '한 번 더 누르면 실행') { if (el.dataset.armed) return true; el.dataset.armed = 1; const o = el.innerHTML; el.textContent = msg; setTimeout(() => { if (el.isConnected) { delete el.dataset.armed; el.innerHTML = o; } }, 2500); return false; }
 
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const f = A[el.dataset.act]; if (f) f(el, e); });
